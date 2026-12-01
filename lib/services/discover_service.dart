@@ -117,12 +117,34 @@ class DiscoverService {
     return q.docs.map((d) => (d.data()["to"] ?? "").toString()).toSet();
   }
 
+  /// Ids que NO deben salir en Descubre: likes, "no" recientes y bloqueados.
+  /// Un "no" por Cancelar Match vuelve a salir pasados 30 días.
+  static Future<Set<String>> _hiddenFromDeck() async {
+    final uid = myUid;
+    if (uid == null) return {};
+    final q = await _db.collection("swipes").where("from", isEqualTo: uid).get();
+    final limit = DateTime.now().subtract(const Duration(days: 30));
+    final out = <String>{};
+    for (final d in q.docs) {
+      final m = d.data();
+      final to = (m["to"] ?? "").toString();
+      if (to.isEmpty) continue;
+      final unmatched = m["liked"] == false && m["reason"] == "unmatch";
+      final at = m["createdAt"];
+      if (unmatched && at is Timestamp && at.toDate().isBefore(limit)) {
+        continue; // ya pasaron 30 días: puede volver a aparecer
+      }
+      out.add(to);
+    }
+    return out;
+  }
+
   /// Mascotas que todavía no he visto (sin la mía).
   static Future<List<Map<String, dynamic>>> loadDeck() async {
     final uid = myUid;
     if (uid == null) return [];
     try {
-      final swiped = await _mySwiped();
+      final swiped = await _hiddenFromDeck();
       final q = await _db
           .collection("pets")
           .where("active", isEqualTo: true)

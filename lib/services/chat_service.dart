@@ -195,15 +195,17 @@ class ChatService {
   static Future<void> unmatch({
     required String myUid,
     required String otherUid,
+    bool block = false,
   }) async {
     final l = [myUid, otherUid]..sort();
     final id = "${l[0]}_${l[1]}";
 
-    // 1) Mi "no": así no vuelve a salir en Descubre ni se puede re-matchear.
+    // 1) Mi "no" con fecha: Cancelar vuelve a salir en Descubre a los 30 días; Bloquear nunca.
     await _db.collection('swipes').doc("${myUid}_$otherUid").set({
       "from": myUid,
       "to": otherUid,
       "liked": false,
+      "reason": block ? "blocked" : "unmatch",
       "createdAt": FieldValue.serverTimestamp(),
     });
 

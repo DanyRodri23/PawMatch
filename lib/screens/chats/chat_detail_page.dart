@@ -409,7 +409,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     if (pet != null) {
       final me = DiscoverService.myUid;
       if (me != null) {
-        ChatService.unmatch(myUid: me, otherUid: pet["id"].toString())
+        ChatService.unmatch(
+                myUid: me, otherUid: pet["id"].toString(), block: true)
             .catchError((e) => debugPrint("Error al bloquear: $e"));
       }
       MatchesData.removeMatch(pet);

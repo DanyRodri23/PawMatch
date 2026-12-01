@@ -188,4 +188,42 @@ class ChatService {
         )
         .snapshots();
   }
+
+  /// Deshacer match: borra mensajes, chat y match, y marca "no" de mi parte
+  /// para que no vuelvan a aparecerse. Si algún día se hace match otra vez,
+  /// la conversación empieza desde cero.
+  static Future<void> unmatch({
+    required String myUid,
+    required String otherUid,
+  }) async {
+    final l = [myUid, otherUid]..sort();
+    final id = "${l[0]}_${l[1]}";
+
+    // 1) Mi "no": así no vuelve a salir en Descubre ni se puede re-matchear.
+    await _db.collection('swipes').doc("${myUid}_$otherUid").set({
+      "from": myUid,
+      "to": otherUid,
+      "liked": false,
+      "createdAt": FieldValue.serverTimestamp(),
+    });
+
+    // 2) Mensajes y chat (solo si el chat existe: un match nuevo sin mensajes no lo tiene)
+    final chatRef = _db.collection('chats').doc(id);
+    if ((await chatRef.get()).exists) {
+      final msgs = chatRef.collection('messages');
+      while (true) {
+        final snap = await msgs.limit(300).get();
+        if (snap.docs.isEmpty) break;
+        final batch = _db.batch();
+        for (final d in snap.docs) {
+          batch.delete(d.reference);
+        }
+        await batch.commit();
+      }
+      await chatRef.delete();
+    }
+
+    // 3) El match
+    await _db.collection('matches').doc(id).delete();
+  }
 }

@@ -392,6 +392,11 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   void cancelMatch() {
     final pet = widget.matchPet;
     if (pet != null) {
+      final me = DiscoverService.myUid;
+      if (me != null) {
+        ChatService.unmatch(myUid: me, otherUid: pet["id"].toString())
+            .catchError((e) => debugPrint("Error al cancelar match: $e"));
+      }
       MatchesData.removeMatch(pet);
       ChatsData.removeChatById(pet["id"]);
     }
@@ -402,6 +407,11 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   void blockUser() {
     final pet = widget.matchPet;
     if (pet != null) {
+      final me = DiscoverService.myUid;
+      if (me != null) {
+        ChatService.unmatch(myUid: me, otherUid: pet["id"].toString())
+            .catchError((e) => debugPrint("Error al bloquear: $e"));
+      }
       MatchesData.removeMatch(pet);
       ChatsData.blockUser(pet["id"]);
     }

@@ -203,12 +203,33 @@ class DiscoverService {
   }
 
   static StreamSubscription? _inboxSub;
+  static StreamSubscription? _matchesSub;
 
   /// Escucha todos mis chats: cuando llega un mensaje, la lista y el aviso se actualizan solos.
   static void startInbox() {
     final uid = myUid;
     _inboxSub?.cancel();
+    _matchesSub?.cancel();
     if (uid == null) return;
+
+    // Si la otra persona cancela el match, desaparece aquí al instante.
+    _matchesSub = _db
+        .collection("matches")
+        .where("participants", arrayContains: uid)
+        .snapshots()
+        .listen((snap) {
+      var gone = false;
+      for (final c in snap.docChanges) {
+        if (c.type != DocumentChangeType.removed) continue;
+        final parts = List<String>.from(c.doc.data()?["participants"] ?? []);
+        final other = parts.firstWhere((p) => p != uid, orElse: () => "");
+        if (other.isEmpty) continue;
+        MatchesData.matches.removeWhere((m) => m["id"] == other);
+        ChatsData.removeChatById(other);
+        gone = true;
+      }
+      if (gone) ChatsData.changes.value++;
+    }, onError: (e) => debugPrint("Error escuchando matches: $e"));
 
     _inboxSub = _db
         .collection("chats")

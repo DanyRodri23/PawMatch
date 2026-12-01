@@ -1,6 +1,7 @@
 import '../../helpers/age_helper.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/chats_data.dart';
 import '../../data/likes_data.dart';
 import '../../data/matches_data.dart';
 import '../../data/pet_profile_data.dart';
@@ -20,6 +21,22 @@ class _LikesPageState extends State<LikesPage> {
   static const Color _pink = Color(0xFFF6B8E6);
 
   String sort = "Recomendado";
+
+  @override
+  void initState() {
+    super.initState();
+    ChatsData.changes.addListener(_refresh);
+  }
+
+  @override
+  void dispose() {
+    ChatsData.changes.removeListener(_refresh);
+    super.dispose();
+  }
+
+  void _refresh() {
+    if (mounted) setState(() {});
+  }
 
   String _img(Map<String, dynamic> pet) {
     final images = pet["images"];

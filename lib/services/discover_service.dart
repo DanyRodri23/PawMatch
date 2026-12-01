@@ -226,6 +226,7 @@ class DiscoverService {
 
   static StreamSubscription? _inboxSub;
   static StreamSubscription? _matchesSub;
+  static StreamSubscription? _likesSub;
 
   /// Id de la mascota cuyo match se acaba de cancelar (por mí o por la otra persona).
   /// El chat abierto lo escucha para avisar "canceló el match".
@@ -236,16 +237,72 @@ class DiscoverService {
     final uid = myUid;
     _inboxSub?.cancel();
     _matchesSub?.cancel();
+    _likesSub?.cancel();
     if (uid == null) return;
+
+    // Likes que me llegan: aparecen al instante en la pestaña Likes.
+    _likesSub = _db
+        .collection("swipes")
+        .where("to", isEqualTo: uid)
+        .where("liked", isEqualTo: true)
+        .snapshots()
+        .listen((snap) async {
+      var changed = false;
+      for (final c in snap.docChanges) {
+        final from = (c.doc.data()?["from"] ?? "").toString();
+        if (from.isEmpty) continue;
+        if (c.type == DocumentChangeType.removed) {
+          LikesData.receivedLikes.removeWhere((p) => p["id"] == from);
+          changed = true;
+          continue;
+        }
+        if (LikesData.receivedLikes.any((p) => p["id"] == from) ||
+            MatchesData.matches.any((m) => m["id"] == from) ||
+            ChatsData.getChatById(from) != null) {
+          continue;
+        }
+        // Si yo ya le respondí (like o no), no va en Likes.
+        final mine = await _db.collection("swipes").doc("${uid}_$from").get();
+        if (mine.exists) continue;
+        final pet = await _petById(from);
+        if (pet == null) continue;
+        if (LikesData.receivedLikes.any((p) => p["id"] == from)) continue;
+        LikesData.receivedLikes.add(pet);
+        changed = true;
+      }
+      if (changed) ChatsData.changes.value++;
+    }, onError: (e) => debugPrint("Error escuchando likes: $e"));
 
     // Si la otra persona cancela el match, desaparece aquí al instante.
     _matchesSub = _db
         .collection("matches")
         .where("participants", arrayContains: uid)
         .snapshots()
-        .listen((snap) {
+        .listen((snap) async {
       var gone = false;
       for (final c in snap.docChanges) {
+        if (c.type == DocumentChangeType.added) {
+          // Match nuevo (lo hizo la otra persona): aparece al instante.
+          final ps = List<String>.from(c.doc.data()["participants"] ?? []);
+          final o = ps.firstWhere((p) => p != uid, orElse: () => "");
+          if (o.isEmpty ||
+              MatchesData.matches.any((m) => m["id"] == o) ||
+              ChatsData.getChatById(o) != null) {
+            continue;
+          }
+          final pet = await _petById(o);
+          if (pet == null) continue;
+          if (MatchesData.matches.any((m) => m["id"] == o)) continue;
+          LikesData.receivedLikes.removeWhere((p) => p["id"] == o);
+          LikesData.sentLikes.removeWhere((p) => p["id"] == o);
+          final at = c.doc.data()["createdAt"];
+          MatchesData.matches.add({
+            ...pet,
+            "matchDate": at is Timestamp ? at.toDate() : DateTime.now(),
+          });
+          gone = true;
+          continue;
+        }
         if (c.type != DocumentChangeType.removed) continue;
         final parts = List<String>.from(c.doc.data()?["participants"] ?? []);
         final other = parts.firstWhere((p) => p != uid, orElse: () => "");

@@ -200,14 +200,28 @@ class ChatService {
     final l = [myUid, otherUid]..sort();
     final id = "${l[0]}_${l[1]}";
 
-    // 1) Mi "no" con fecha: Cancelar vuelve a salir en Descubre a los 30 días; Bloquear nunca.
-    await _db.collection('swipes').doc("${myUid}_$otherUid").set({
-      "from": myUid,
-      "to": otherUid,
-      "liked": false,
-      "reason": block ? "blocked" : "unmatch",
+    // 1) Aviso "cancelados": los dos se esconden en Descubre 30 días (bloquear: para siempre).
+    await _db.collection('unmatches').doc(id).set({
+      "participants": [myUid, otherUid],
+      "by": myUid,
+      "blocked": block,
       "createdAt": FieldValue.serverTimestamp(),
     });
+
+    // 1b) Se borran los likes de los dos: quedan como desconocidos, sin likes viejos pendientes.
+    for (final pair in [
+      [myUid, otherUid],
+      [otherUid, myUid],
+    ]) {
+      final q = await _db
+          .collection('swipes')
+          .where('from', isEqualTo: pair[0])
+          .where('to', isEqualTo: pair[1])
+          .get();
+      for (final d in q.docs) {
+        await d.reference.delete();
+      }
+    }
 
     // 2) Mensajes y chat (solo si el chat existe: un match nuevo sin mensajes no lo tiene)
     final chatRef = _db.collection('chats').doc(id);

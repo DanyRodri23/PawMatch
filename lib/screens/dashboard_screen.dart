@@ -235,7 +235,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(
-                            badge > 99 ? "99+" : "$badge",
+                            badge > 50 ? "50+" : "$badge",
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,

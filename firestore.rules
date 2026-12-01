@@ -38,7 +38,9 @@ service cloud.firestore {
       allow create, update: if signedIn()
         && request.resource.data.from == request.auth.uid
         && swipeId == request.auth.uid + '_' + request.resource.data.to;
-      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+      allow delete: if signedIn()
+        && (resource.data.from == request.auth.uid
+            || resource.data.to == request.auth.uid);
     }
 
     // ---------- Matches ----------
@@ -55,6 +57,15 @@ service cloud.firestore {
     function bothLiked(p) {
       return get(/databases/$(database)/documents/swipes/$(p[0] + '_' + p[1])).data.liked == true
           && get(/databases/$(database)/documents/swipes/$(p[1] + '_' + p[0])).data.liked == true;
+    }
+
+    // ---------- Match cancelado / bloqueado ----------
+    // Aviso para esconderse en Descubre. Solo los dos participantes lo ven.
+    match /unmatches/{pairId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.participants;
+      allow create, update: if signedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2;
     }
 
     // ---------- Chats ----------

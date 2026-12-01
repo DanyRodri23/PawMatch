@@ -117,24 +117,25 @@ class DiscoverService {
     return q.docs.map((d) => (d.data()["to"] ?? "").toString()).toSet();
   }
 
-  /// Ids que NO deben salir en Descubre: likes, "no" recientes y bloqueados.
-  /// Un "no" por Cancelar Match vuelve a salir pasados 30 días.
+  /// Ids que NO deben salir en Descubre: ya les respondí (like o no) o cancelamos match hace menos de 30 días.
+  /// Cancelar Match vuelve a mostrarlos pasados 30 días; Bloquear nunca.
   static Future<Set<String>> _hiddenFromDeck() async {
     final uid = myUid;
     if (uid == null) return {};
-    final q = await _db.collection("swipes").where("from", isEqualTo: uid).get();
+    final out = await _mySwiped();
     final limit = DateTime.now().subtract(const Duration(days: 30));
-    final out = <String>{};
+    final q = await _db
+        .collection("unmatches")
+        .where("participants", arrayContains: uid)
+        .get();
     for (final d in q.docs) {
       final m = d.data();
-      final to = (m["to"] ?? "").toString();
-      if (to.isEmpty) continue;
-      final unmatched = m["liked"] == false && m["reason"] == "unmatch";
+      final ps = List<String>.from(m["participants"] ?? []);
+      final other = ps.firstWhere((p) => p != uid, orElse: () => "");
+      if (other.isEmpty) continue;
       final at = m["createdAt"];
-      if (unmatched && at is Timestamp && at.toDate().isBefore(limit)) {
-        continue; // ya pasaron 30 días: puede volver a aparecer
-      }
-      out.add(to);
+      final old = at is Timestamp && at.toDate().isBefore(limit);
+      if (m["blocked"] == true || !old) out.add(other);
     }
     return out;
   }

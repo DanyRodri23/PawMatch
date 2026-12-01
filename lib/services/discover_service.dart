@@ -283,7 +283,7 @@ class DiscoverService {
       for (final c in snap.docChanges) {
         if (c.type == DocumentChangeType.added) {
           // Match nuevo (lo hizo la otra persona): aparece al instante.
-          final ps = List<String>.from(c.doc.data()["participants"] ?? []);
+          final ps = List<String>.from(c.doc.data()?["participants"] ?? []);
           final o = ps.firstWhere((p) => p != uid, orElse: () => "");
           if (o.isEmpty ||
               MatchesData.matches.any((m) => m["id"] == o) ||
@@ -295,7 +295,7 @@ class DiscoverService {
           if (MatchesData.matches.any((m) => m["id"] == o)) continue;
           LikesData.receivedLikes.removeWhere((p) => p["id"] == o);
           LikesData.sentLikes.removeWhere((p) => p["id"] == o);
-          final at = c.doc.data()["createdAt"];
+          final at = c.doc.data()?["createdAt"];
           MatchesData.matches.add({
             ...pet,
             "matchDate": at is Timestamp ? at.toDate() : DateTime.now(),

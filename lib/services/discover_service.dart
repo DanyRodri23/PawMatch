@@ -227,6 +227,10 @@ class DiscoverService {
   static StreamSubscription? _inboxSub;
   static StreamSubscription? _matchesSub;
 
+  /// Id de la mascota cuyo match se acaba de cancelar (por mí o por la otra persona).
+  /// El chat abierto lo escucha para avisar "canceló el match".
+  static final ValueNotifier<String?> unmatchedPet = ValueNotifier<String?>(null);
+
   /// Escucha todos mis chats: cuando llega un mensaje, la lista y el aviso se actualizan solos.
   static void startInbox() {
     final uid = myUid;
@@ -248,6 +252,8 @@ class DiscoverService {
         if (other.isEmpty) continue;
         MatchesData.matches.removeWhere((m) => m["id"] == other);
         ChatsData.removeChatById(other);
+        unmatchedPet.value = null;
+        unmatchedPet.value = other;
         gone = true;
       }
       if (gone) ChatsData.changes.value++;

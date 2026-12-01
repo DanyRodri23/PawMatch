@@ -54,6 +54,18 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   StreamSubscription? chatSubscription;
   StreamSubscription? _typingSub;
+  bool _unmatched = false;
+
+  void _onUnmatched() {
+    final other = widget.matchPet?["id"]?.toString();
+    if (other == null || DiscoverService.unmatchedPet.value != other) return;
+    if (!mounted) return;
+    setState(() {
+      _unmatched = true;
+      selecting = false;
+      _selected.clear();
+    });
+  }
   Timer? _typingTimer;
   bool _iAmTyping = false;
   bool _otherTyping = false;
@@ -100,6 +112,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
       _onMessages,
       onError: (e) => debugPrint("Error leyendo mensajes: $e"),
     );
+
+    DiscoverService.unmatchedPet.addListener(_onUnmatched);
 
     _typingSub = ChatService.chatDoc(chatId).listen(
       (doc) {
@@ -300,8 +314,9 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   @override
   void dispose() {
+    DiscoverService.unmatchedPet.removeListener(_onUnmatched);
     _typingTimer?.cancel();
-    _setTyping(false);
+    if (!_unmatched) _setTyping(false);
     _typingSub?.cancel();
     chatSubscription?.cancel();
     _recTimer?.cancel();
@@ -1301,10 +1316,56 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                   ],
                 ),
               ),
-              selecting ? _selectBar() : _buildInputArea(),
+              if (_unmatched)
+                _unmatchedBar()
+              else
+                (selecting ? _selectBar() : _buildInputArea()),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _unmatchedBar() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        color: const Color(0xFF121217),
+        border: Border(top: BorderSide(color: Colors.white.withValues(alpha: 0.08))),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.heart_broken_outlined, color: Colors.white54, size: 28),
+          const SizedBox(height: 8),
+          const Text(
+            "Esta persona canceló el match",
+            style: TextStyle(
+                color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            "La conversación ya no está disponible.",
+            style: TextStyle(color: Colors.white54),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _pink,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Cerrar chat"),
+            ),
+          ),
+        ],
       ),
     );
   }

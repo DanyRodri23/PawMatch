@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../data/chats_data.dart';
+import 'in_app_notifier.dart';
 import '../data/likes_data.dart';
 import '../data/matches_data.dart';
 import '../data/pet_profile_data.dart';
@@ -229,6 +230,11 @@ class DiscoverService {
   static StreamSubscription? _matchesSub;
   static StreamSubscription? _likesSub;
 
+  static String _img(Map<String, dynamic> pet) {
+    final i = pet["images"];
+    return (i is List && i.isNotEmpty) ? "${i[0]}" : "";
+  }
+
   /// Id de la mascota cuyo match se acaba de cancelar (por mí o por la otra persona).
   /// El chat abierto lo escucha para avisar "canceló el match".
   static final ValueNotifier<String?> unmatchedPet = ValueNotifier<String?>(null);
@@ -242,12 +248,15 @@ class DiscoverService {
     if (uid == null) return;
 
     // Likes que me llegan: aparecen al instante en la pestaña Likes.
+    var likesPrimed = false;
     _likesSub = _db
         .collection("swipes")
         .where("to", isEqualTo: uid)
         .where("liked", isEqualTo: true)
         .snapshots()
         .listen((snap) async {
+      final primed = likesPrimed;
+      likesPrimed = true;
       var changed = false;
       for (final c in snap.docChanges) {
         final from = (c.doc.data()?["from"] ?? "").toString();
@@ -270,16 +279,26 @@ class DiscoverService {
         if (LikesData.receivedLikes.any((p) => p["id"] == from)) continue;
         LikesData.receivedLikes.add(pet);
         changed = true;
+        if (primed) {
+          InAppNotifier.show(AppNotice(
+            title: "Nuevo like 💗",
+            body: "A ${pet["name"] ?? "una mascota"} le gustó tu perfil",
+            image: _img(pet),
+          ));
+        }
       }
       if (changed) ChatsData.changes.value++;
     }, onError: (e) => debugPrint("Error escuchando likes: $e"));
 
     // Si la otra persona cancela el match, desaparece aquí al instante.
+    var matchesPrimed = false;
     _matchesSub = _db
         .collection("matches")
         .where("participants", arrayContains: uid)
         .snapshots()
         .listen((snap) async {
+      final primed = matchesPrimed;
+      matchesPrimed = true;
       var gone = false;
       for (final c in snap.docChanges) {
         if (c.type == DocumentChangeType.added) {
@@ -302,6 +321,14 @@ class DiscoverService {
             "matchDate": at is Timestamp ? at.toDate() : DateTime.now(),
           });
           gone = true;
+          if (primed) {
+            InAppNotifier.show(AppNotice(
+              title: "¡Nuevo match! 🐾",
+              body: "Tú y ${pet["name"] ?? "una mascota"} hicieron match",
+              image: _img(pet),
+              petId: o,
+            ));
+          }
           continue;
         }
         if (c.type != DocumentChangeType.removed) continue;
@@ -317,11 +344,14 @@ class DiscoverService {
       if (gone) ChatsData.changes.value++;
     }, onError: (e) => debugPrint("Error escuchando matches: $e"));
 
+    var chatsPrimed = false;
     _inboxSub = _db
         .collection("chats")
         .where("participants", arrayContains: uid)
         .snapshots()
         .listen((snap) async {
+      final primed = chatsPrimed;
+      chatsPrimed = true;
       var changed = false;
       for (final d in snap.docs) {
         final data = d.data();
@@ -351,6 +381,18 @@ class DiscoverService {
         final unreadMap = data["unread"];
         final unread =
             (unreadMap is Map && unreadMap[uid] is num) ? (unreadMap[uid] as num).toInt() : 0;
+        final prevUnread = (chat["unread"] is num) ? (chat["unread"] as num).toInt() : 0;
+        if (primed &&
+            unread > prevUnread &&
+            data["lastSender"] != uid &&
+            InAppNotifier.activeChatId != other) {
+          InAppNotifier.show(AppNotice(
+            title: "${chat["name"] ?? "Nuevo mensaje"}",
+            body: last,
+            image: "${chat["image"] ?? ""}",
+            petId: other,
+          ));
+        }
         final at = data["updatedAt"];
         final when = at is Timestamp ? at.toDate() : DateTime.now();
 

@@ -9,6 +9,8 @@ import 'screens/dashboard_screen.dart';
 import 'data/pet_profile_data.dart';
 import 'screens/onboarding/onboarding_intro.dart';
 import 'services/discover_service.dart';
+import 'services/in_app_notifier.dart';
+import 'widgets/notice_banner.dart';
 import 'services/location_service.dart';
 import 'services/profile_store.dart';
 
@@ -30,6 +32,14 @@ class PawMatchApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'PawMatch',
+      navigatorKey: InAppNotifier.navigatorKey,
+      builder: (context, child) => Stack(
+        fit: StackFit.expand,
+        children: [
+          if (child != null) child,
+          const NoticeBanner(),
+        ],
+      ),
 
       theme: ThemeData(
         scaffoldBackgroundColor: Colors.white,

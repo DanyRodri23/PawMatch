@@ -17,6 +17,7 @@ import '../../data/chats_data.dart';
 import '../../data/matches_data.dart';
 import '../../services/chat_service.dart';
 import '../../services/discover_service.dart';
+import '../../services/in_app_notifier.dart';
 import '../../services/cloudinary_service.dart';
 import '../../widgets/paw_pattern.dart';
 import '../../widgets/pet_badge_row.dart';
@@ -114,6 +115,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     );
 
     DiscoverService.unmatchedPet.addListener(_onUnmatched);
+    InAppNotifier.activeChatId = _otherUid;
 
     _typingSub = ChatService.chatDoc(chatId).listen(
       (doc) {
@@ -315,6 +317,9 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   @override
   void dispose() {
     DiscoverService.unmatchedPet.removeListener(_onUnmatched);
+    if (InAppNotifier.activeChatId == _otherUid) {
+      InAppNotifier.activeChatId = null;
+    }
     _typingTimer?.cancel();
     if (!_unmatched) _setTyping(false);
     _typingSub?.cancel();

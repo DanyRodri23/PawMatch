@@ -124,7 +124,24 @@ class DiscoverService {
   static Future<Set<String>> _hiddenFromDeck() async {
     final uid = myUid;
     if (uid == null) return {};
-    final out = await _mySwiped();
+    final out = <String>{};
+
+    // Mis respuestas: un like siempre se esconde; un "no" solo durante passHideDays.
+    final mine = await _db.collection("swipes").where("from", isEqualTo: uid).get();
+    final passLimit = DateTime.now().subtract(const Duration(days: passHideDays));
+    for (final d in mine.docs) {
+      final m = d.data();
+      final to = (m["to"] ?? "").toString();
+      if (to.isEmpty) continue;
+      if (m["liked"] == true) {
+        out.add(to);
+        continue;
+      }
+      final at = m["createdAt"];
+      final old = at is Timestamp && at.toDate().isBefore(passLimit);
+      if (!old) out.add(to);
+    }
+
     final limit = DateTime.now().subtract(const Duration(days: unmatchHideDays));
     final q = await _db
         .collection("unmatches")
@@ -230,6 +247,10 @@ class DiscoverService {
   static StreamSubscription? _inboxSub;
   static StreamSubscription? _matchesSub;
   static StreamSubscription? _likesSub;
+
+  /// Días que se esconde un perfil al que le di "no" (deslizar a la izquierda).
+  /// PRUEBAS: 0 (vuelve a salir al actualizar). ANTES DE LANZAR: poner 7.
+  static const int passHideDays = 0;
 
   /// Días que se esconde una persona tras Cancelar Match.
   /// PRUEBAS: 0 (vuelve a salir al instante). ANTES DE LANZAR: poner 30.

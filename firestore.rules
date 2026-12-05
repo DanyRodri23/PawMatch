@@ -33,7 +33,8 @@ service cloud.firestore {
     // Documento "{de}_{a}": solo lo crea quien da el like.
     match /swipes/{swipeId} {
       allow read: if signedIn()
-        && (resource.data.from == request.auth.uid
+        && (resource == null
+            || resource.data.from == request.auth.uid
             || resource.data.to == request.auth.uid);
       allow create, update: if signedIn()
         && request.resource.data.from == request.auth.uid

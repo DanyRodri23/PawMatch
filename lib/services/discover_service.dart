@@ -272,8 +272,13 @@ class DiscoverService {
           continue;
         }
         // Si yo ya le respondí (like o no), no va en Likes.
-        final mine = await _db.collection("swipes").doc("${uid}_$from").get();
-        if (mine.exists) continue;
+        try {
+          final mine =
+              await _db.collection("swipes").doc("${uid}_$from").get();
+          if (mine.exists) continue;
+        } catch (e) {
+          debugPrint("No se pudo revisar si ya respondí: $e");
+        }
         final pet = await _petById(from);
         if (pet == null) continue;
         if (LikesData.receivedLikes.any((p) => p["id"] == from)) continue;

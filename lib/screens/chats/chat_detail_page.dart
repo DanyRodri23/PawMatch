@@ -191,7 +191,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     final me = DiscoverService.myUid;
     if (me == null) return;
 
-    final chat = _ensureChat() ?? currentChat;
+    // Si todavía no hay mensajes, NO se crea el chat: así el match sigue en "Nuevos matches".
+    final chat = snap.docs.isEmpty ? currentChat : (_ensureChat() ?? currentChat);
     if (chat == null) return;
     final list = chat["messages"] as List;
 

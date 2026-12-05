@@ -338,10 +338,14 @@ class DiscoverService {
           // Match nuevo (lo hizo la otra persona): aparece al instante.
           final ps = List<String>.from(c.doc.data()?["participants"] ?? []);
           final o = ps.firstWhere((p) => p != uid, orElse: () => "");
-          if (o.isEmpty ||
-              MatchesData.matches.any((m) => m["id"] == o) ||
-              ChatsData.getChatById(o) != null) {
+          if (o.isEmpty || MatchesData.matches.any((m) => m["id"] == o)) {
             continue;
+          }
+          // Match nuevo con alguien que ya tenía un chat guardado en pantalla:
+          // ese chat es viejo (se canceló antes), se empieza de cero.
+          if (ChatsData.getChatById(o) != null) {
+            if (!primed) continue;
+            ChatsData.removeChatById(o);
           }
           final pet = await _petById(o);
           if (pet == null) continue;

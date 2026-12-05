@@ -297,6 +297,17 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
         .catchError((e) => debugPrint("No se pudo limpiar no leídos: $e"));
     chat["unread"] = 0;
 
+    // Lo que ya no existe en Firebase (chat cancelado y vuelto a empezar) se quita de pantalla.
+    final liveIds = snap.docs.map((d) => d.id).toSet();
+    final countBefore = list.length;
+    list.removeWhere((m) =>
+        m is Map &&
+        m["id"] != null &&
+        m["uploading"] != true &&
+        !liveIds.contains(m["id"].toString()));
+    if (list.length != countBefore) changed = true;
+    if (snap.docs.isEmpty) chat["lastMessage"] = "";
+
     if (!changed) return;
 
     list.sort((a, b) {

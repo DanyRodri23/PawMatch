@@ -57,6 +57,7 @@ class _LikesPageState extends State<LikesPage> {
 
   void _likeBack(Map<String, dynamic> pet) {
     LikesData.removeReceivedLike(pet);
+    ChatsData.removeChatById(pet["id"]); // si había un chat viejo, se empieza de cero
     MatchesData.createMatch(pet);
     DiscoverService.swipe("${pet["id"]}", liked: true);
     final img = _img(pet);

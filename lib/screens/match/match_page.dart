@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/discover_prefs.dart';
 import '../../data/likes_data.dart';
+import '../../data/chats_data.dart';
 import '../../data/matches_data.dart';
 import '../../data/pet_options.dart';
 import '../../data/pet_profile_data.dart';
@@ -233,6 +234,7 @@ class MatchPageState extends State<MatchPage>
       // Ya hay match: deja de estar en "Likes" y pasa a "Nuevos matches".
       LikesData.removeReceivedLike(liked);
       LikesData.sentLikes.removeWhere((p) => p["id"] == liked["id"]);
+      ChatsData.removeChatById(liked["id"]); // chat viejo: empieza de cero
       MatchesData.createMatch(liked);
       if (!mounted) return;
       Navigator.push(

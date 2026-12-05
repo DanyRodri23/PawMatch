@@ -10,6 +10,7 @@ import 'data/pet_profile_data.dart';
 import 'screens/onboarding/onboarding_intro.dart';
 import 'services/discover_service.dart';
 import 'services/in_app_notifier.dart';
+import 'services/system_notifier.dart';
 import 'widgets/notice_banner.dart';
 import 'services/location_service.dart';
 import 'services/profile_store.dart';
@@ -20,6 +21,8 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await SystemNotifier.init((payload) => NoticeBanner.openChat(payload));
 
   runApp(const PawMatchApp());
 }

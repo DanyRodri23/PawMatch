@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/chats_data.dart';
 import 'in_app_notifier.dart';
+import 'system_notifier.dart';
 import '../data/likes_data.dart';
 import '../data/matches_data.dart';
 import '../data/pet_profile_data.dart';
@@ -124,7 +125,7 @@ class DiscoverService {
     final uid = myUid;
     if (uid == null) return {};
     final out = await _mySwiped();
-    final limit = DateTime.now().subtract(const Duration(days: 30));
+    final limit = DateTime.now().subtract(const Duration(days: unmatchHideDays));
     final q = await _db
         .collection("unmatches")
         .where("participants", arrayContains: uid)
@@ -230,6 +231,10 @@ class DiscoverService {
   static StreamSubscription? _matchesSub;
   static StreamSubscription? _likesSub;
 
+  /// Días que se esconde una persona tras Cancelar Match.
+  /// PRUEBAS: 0 (vuelve a salir al instante). ANTES DE LANZAR: poner 30.
+  static const int unmatchHideDays = 0;
+
   static String _img(Map<String, dynamic> pet) {
     final i = pet["images"];
     return (i is List && i.isNotEmpty) ? "${i[0]}" : "";
@@ -246,6 +251,8 @@ class DiscoverService {
     _matchesSub?.cancel();
     _likesSub?.cancel();
     if (uid == null) return;
+
+    SystemNotifier.requestPermission();
 
     // Likes que me llegan: aparecen al instante en la pestaña Likes.
     var likesPrimed = false;

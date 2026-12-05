@@ -11,7 +11,11 @@ class NoticeBanner extends StatelessWidget {
 
   void _open(AppNotice n) {
     InAppNotifier.dismiss();
-    final id = n.petId;
+    openChat(n.petId);
+  }
+
+  /// Abre el chat con esa mascota (desde el banner o desde una notificación del teléfono).
+  static void openChat(String? id) {
     if (id == null) return;
 
     Map<String, dynamic>? pet;

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'system_notifier.dart';
+
 /// Un aviso que se muestra arriba de la pantalla mientras la app está abierta.
 class AppNotice {
   final String title;
@@ -33,6 +35,15 @@ class InAppNotifier {
   static Timer? _timer;
 
   static void show(AppNotice notice) {
+    // App minimizada o bloqueada: notificación del teléfono (como WhatsApp).
+    if (SystemNotifier.inBackground) {
+      SystemNotifier.show(
+        title: notice.title,
+        body: notice.body,
+        payload: notice.petId,
+      );
+      return;
+    }
     current.value = notice;
     _timer?.cancel();
     _timer = Timer(const Duration(seconds: 4), dismiss);

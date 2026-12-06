@@ -1,0 +1,64 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+
+import '../widgets/notice_banner.dart';
+import 'system_notifier.dart';
+
+/// Notificaciones push (llegan aunque la app esté cerrada).
+/// Guarda el "token" de este teléfono en Firebase; una Cloud Function
+/// (carpeta functions/) lo usa para mandar el aviso.
+class PushService {
+  static bool _listening = false;
+
+  static Future<void> start() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      final fm = FirebaseMessaging.instance;
+
+      final settings = await fm.requestPermission();
+      if (settings.authorizationStatus == AuthorizationStatus.denied) return;
+
+      final token = await fm.getToken();
+      if (token != null) {
+        await _save(uid, token);
+        // Con push activo, ya no hacen falta los avisos locales en segundo plano.
+        SystemNotifier.pushEnabled = true;
+      }
+
+      if (!_listening) {
+        _listening = true;
+
+        fm.onTokenRefresh.listen((t) {
+          final u = FirebaseAuth.instance.currentUser?.uid;
+          if (u != null) _save(u, t);
+        });
+
+        // Tocó la notificación con la app en segundo plano: abre el chat.
+        FirebaseMessaging.onMessageOpenedApp.listen((m) {
+          NoticeBanner.openChat(m.data["petId"]?.toString());
+        });
+      }
+
+      // La app estaba cerrada y la abrió tocando la notificación.
+      final initial = await fm.getInitialMessage();
+      if (initial != null) {
+        Future.delayed(const Duration(seconds: 3), () {
+          NoticeBanner.openChat(initial.data["petId"]?.toString());
+        });
+      }
+    } catch (e) {
+      // Pasa, por ejemplo, en el simulador de iPhone (no tiene push).
+      debugPrint("Push no disponible: $e");
+    }
+  }
+
+  static Future<void> _save(String uid, String token) {
+    return FirebaseFirestore.instance.collection('users').doc(uid).set({
+      'fcmTokens': FieldValue.arrayUnion([token]),
+    }, SetOptions(merge: true));
+  }
+}

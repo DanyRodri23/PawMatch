@@ -37,6 +37,7 @@ class InAppNotifier {
   static void show(AppNotice notice) {
     // App minimizada o bloqueada: notificación del teléfono (como WhatsApp).
     if (SystemNotifier.inBackground) {
+      if (SystemNotifier.pushEnabled) return; // el push ya lo avisa
       SystemNotifier.show(
         title: notice.title,
         body: notice.body,

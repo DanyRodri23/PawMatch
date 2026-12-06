@@ -8,6 +8,9 @@ class SystemNotifier {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
 
+  /// true cuando el teléfono ya recibe push de verdad (no hace falta avisar localmente).
+  static bool pushEnabled = false;
+
   static bool _ready = false;
   static int _id = 0;
   static AppLifecycleState _state = AppLifecycleState.resumed;

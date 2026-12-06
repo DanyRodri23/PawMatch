@@ -1,0 +1,7 @@
+PUSH (app cerrada) - PENDIENTE
+Requiere Firebase plan Blaze. Para activarlo mas adelante:
+1. Pasar Firebase a Blaze (con alerta de presupuesto).
+2. Agregar firebase_messaging: ^16.0.0 en pubspec.yaml y correr flutter pub get.
+3. Mover push_service.dart.txt a lib/services/push_service.dart
+   y llamar PushService.start() en DiscoverService.startInbox().
+4. Desde la carpeta functions: npm install, luego: firebase deploy --only functions

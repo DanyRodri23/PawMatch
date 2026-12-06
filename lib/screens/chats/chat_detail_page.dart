@@ -17,6 +17,7 @@ import '../../data/chats_data.dart';
 import '../../data/matches_data.dart';
 import '../../services/chat_service.dart';
 import '../../services/discover_service.dart';
+import '../../services/report_service.dart';
 import '../../services/in_app_notifier.dart';
 import '../../services/cloudinary_service.dart';
 import '../../widgets/paw_pattern.dart';
@@ -469,11 +470,26 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
     Navigator.pop(context);
   }
 
-  void reportUser() {
-    final pet = widget.matchPet;
-    if (pet != null) ChatsData.reportUser(pet["id"]);
-    Navigator.pop(context);
-    _snack("Reporte enviado correctamente");
+  Future<void> reportUser() async {
+    final pet = _petData;
+    Navigator.pop(context); // cierra el menú de seguridad
+    if (pet == null) return;
+
+    final id = "${pet["id"]}";
+    final me = DiscoverService.myUid;
+    final sent = await ReportService.ask(
+      context,
+      reportedUid: id,
+      chatId: me == null ? null : DiscoverService.matchId(me, id),
+    );
+
+    if (!mounted) return;
+    if (sent == true) {
+      ChatsData.reportUser(id);
+      _snack("Reporte enviado. Gracias por avisarnos.");
+    } else if (sent == false) {
+      _snack("No se pudo enviar el reporte. Intenta de nuevo más tarde.");
+    }
   }
 
   void _snack(String t) {

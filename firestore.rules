@@ -64,22 +64,89 @@ service cloud.firestore {
     // Aviso para esconderse en Descubre. Solo los dos participantes lo ven.
     match /unmatches/{pairId} {
       allow read: if signedIn() && request.auth.uid in resource.data.participants;
-      allow create, update: if signedIn()
+      // Solo se firma con mi propio uid ("by").
+      allow create: if signedIn()
         && request.auth.uid in request.resource.data.participants
-        && request.resource.data.participants.size() == 2;
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.by == request.auth.uid;
+      // Si me bloquearon, no puedo borrar ni cambiar ese bloqueo.
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() == 2
+        && request.resource.data.by == request.auth.uid
+        && (resource.data.get('blocked', false) != true
+            || resource.data.by == request.auth.uid);
     }
 
     // ---------- Chats ----------
     match /chats/{chatId} {
       allow read: if signedIn() && request.auth.uid in resource.data.participants;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.participants;
-      allow update: if signedIn() && request.auth.uid in resource.data.participants;
+      // Solo se crea un chat si existe el match entre los dos.
+      allow create: if signedIn()
+        && request.auth.uid in request.resource.data.participants
+        && request.resource.data.participants.size() <= 2
+        && exists(/databases/$(database)/documents/matches/$(chatId));
+      // Los participantes no se pueden cambiar.
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants
+        && request.resource.data.participants == resource.data.participants;
       allow delete: if signedIn() && request.auth.uid in resource.data.participants;
 
       match /messages/{messageId} {
-        allow read, create, update, delete: if signedIn()
-          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        function isParticipant() {
+          return signedIn()
+            && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        }
+
+        allow read, delete: if isParticipant();
+
+        // Solo puedo crear mensajes firmados con mi propio uid.
+        allow create: if isParticipant()
+          && request.resource.data.senderId == request.auth.uid;
+
+        // Mi mensaje lo puedo editar o eliminar para todos.
+        // El mensaje del otro solo lo puedo marcar como visto u ocultar para mí.
+        allow update: if isParticipant()
+          && request.resource.data.senderId == resource.data.senderId
+          && (resource.data.senderId == request.auth.uid
+              || request.resource.data.diff(resource.data).affectedKeys()
+                  .hasOnly(['seen', 'hiddenFor']));
       }
+    }
+
+    // ---------- Reseñas de parques ----------
+    // Una reseña por persona y parque: el documento se llama "{parque}_{uid}".
+    // Todos con sesión las leen; solo el autor las crea, cambia o borra.
+    match /parkReviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && reviewId == request.resource.data.parkId + '_' + request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.text.size() <= 600
+        && request.resource.data.photos.size() <= 3;
+      allow update: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && reviewId == request.resource.data.parkId + '_' + request.auth.uid
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.text.size() <= 600
+        && request.resource.data.photos.size() <= 3;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ---------- Reportes ----------
+    // Cualquiera con sesión puede enviar un reporte; nadie puede leerlos
+    // desde la app (solo PawMatch, desde la consola).
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporter == request.auth.uid;
+      allow read, update, delete: if false;
     }
   }
 }

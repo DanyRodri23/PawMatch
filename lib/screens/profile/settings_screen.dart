@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../data/discover_prefs.dart';
 import '../../data/pet_profile_data.dart';
+import '../../services/account_service.dart';
+import '../privacy_screen.dart';
 import '../terms_screen.dart';
 import '../../theme/app_theme.dart';
 import 'color_picker_page.dart';
@@ -56,6 +58,99 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
       await FirebaseAuth.instance.signOut();
     }
+  }
+
+  Future<void> deleteAccount() async {
+    final controller = TextEditingController();
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setLocal) => AlertDialog(
+          title: const Text("Borrar cuenta"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Se borrarán para siempre tu perfil, tu mascota, tus fotos "
+                "en PawMatch, tus likes, matches y chats. No se puede deshacer.",
+              ),
+              const SizedBox(height: 14),
+              const Text("Escribe BORRAR para confirmar:"),
+              const SizedBox(height: 6),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                textCapitalization: TextCapitalization.characters,
+                onChanged: (_) => setLocal(() {}),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text("Cancelar"),
+            ),
+            TextButton(
+              onPressed: controller.text.trim().toUpperCase() == "BORRAR"
+                  ? () => Navigator.pop(context, true)
+                  : null,
+              child: const Text("Borrar mi cuenta",
+                  style: TextStyle(color: Colors.redAccent)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (ok != true || !mounted) return;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: CircularProgressIndicator()),
+    );
+
+    final result = await AccountService.deleteMyAccount();
+
+    if (!mounted) return;
+    Navigator.of(context, rootNavigator: true).pop(); // cierra el cargando
+
+    if (result == DeleteResult.ok) {
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      return;
+    }
+
+    if (result == DeleteResult.needsRecentLogin) {
+      // Los datos ya se borraron; falta cerrar la cuenta de acceso.
+      await showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text("Un último paso"),
+          content: const Text(
+            "Tus datos ya se borraron. Por seguridad, inicia sesión otra vez "
+            "y vuelve a tocar \"Borrar cuenta\" para terminar de eliminar tu acceso.",
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Entendido"),
+            ),
+          ],
+        ),
+      );
+      await FirebaseAuth.instance.signOut();
+      if (!mounted) return;
+      Navigator.of(context).popUntil((r) => r.isFirst);
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text("No se pudo borrar la cuenta. Intenta de nuevo."),
+      ),
+    );
   }
 
   void openText(String title, List<List<String>> blocks) {
@@ -644,7 +739,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title("Privacidad"),
                   group([
                     row("Política de cookies", onTap: () => soon("Política de cookies")),
-                    row("Política de privacidad", onTap: () => soon("Política de privacidad")),
+                    row("Política de privacidad", onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const PrivacyScreen()),
+                        )),
                     row("Preferencias de privacidad", onTap: () => soon("Preferencias de privacidad")),
                   ]),
 
@@ -706,7 +804,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             borderRadius: BorderRadius.circular(30),
                           ),
                         ),
-                        onPressed: () => soon("Borrar cuenta"),
+                        onPressed: deleteAccount,
                         child: const Text("Borrar cuenta",
                             style: TextStyle(fontSize: 16)),
                       ),

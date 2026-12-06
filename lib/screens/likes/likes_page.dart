@@ -69,6 +69,15 @@ class _LikesPageState extends State<LikesPage> {
 
     if (sort == "Más reciente") return list.reversed.toList();
 
+    if (sort == "Distancia") {
+      double km(Map<String, dynamic> p) {
+        final d = p["distanceKm"];
+        return d is num ? d.toDouble() : 999999;
+      }
+      list.sort((a, b) => km(a).compareTo(km(b)));
+      return list;
+    }
+
     if (sort == "Tu tipo") {
       // Solo las que buscan lo mismo que tu mascota.
       return list.where((p) => "${p["lookingFor"] ?? ""}".trim() == myGoal).toList();
@@ -192,7 +201,7 @@ class _LikesPageState extends State<LikesPage> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: ["Recomendado", "Más reciente", "Tu tipo"].map((t) {
+                children: ["Recomendado", "Más reciente", "Tu tipo", "Distancia"].map((t) {
                   final sel = sort == t;
                   return GestureDetector(
                     onTap: () => setState(() => sort = t),

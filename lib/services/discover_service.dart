@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/chats_data.dart';
 import 'in_app_notifier.dart';
+import 'location_service.dart';
 import 'system_notifier.dart';
 import '../data/likes_data.dart';
 import '../data/matches_data.dart';
@@ -55,6 +56,14 @@ class DiscoverService {
       if (data["pedigreeStatus"] == "approved") data.remove("pedigreeStatus");
       if (data["vaccineStatus"] == "approved") data.remove("vaccineStatus");
 
+      // Provincia y punto aproximado (nunca la ubicación exacta).
+      final prov = "${user["province"] ?? ""}";
+      if (prov.isNotEmpty) data["location"] = "$prov, Costa Rica";
+      if (user["approxLat"] is num && user["approxLon"] is num) {
+        data["approxLat"] = user["approxLat"];
+        data["approxLon"] = user["approxLon"];
+      }
+
       data["uid"] = uid;
       data["active"] = true;
       data["owner"] = {
@@ -103,7 +112,11 @@ class DiscoverService {
         ? (m["traits"] as List).map((e) => e.toString()).toList()
         : <String>[];
     final loc = (m["location"] ?? "").toString();
-    m["distance"] = loc.isEmpty ? "Cerca de ti" : loc;
+    final km = LocationService.kmTo(m["approxLat"], m["approxLon"]);
+    m["distanceKm"] = km;
+    m["distance"] = km != null
+        ? LocationService.kmLabel(km)
+        : (loc.isEmpty ? "Cerca de ti" : loc);
     m["pedigree"] = m["pedigreeStatus"] == "approved";
     m["vaccinated"] = m["vaccineStatus"] == "approved";
     final owner = m["owner"];
@@ -275,6 +288,16 @@ class DiscoverService {
   static final ValueNotifier<String?> unmatchedPet = ValueNotifier<String?>(null);
 
   /// Escucha todos mis chats: cuando llega un mensaje, la lista y el aviso se actualizan solos.
+  /// Deja de escuchar chats, matches y likes (al cerrar o borrar la cuenta).
+  static void stopInbox() {
+    _inboxSub?.cancel();
+    _matchesSub?.cancel();
+    _likesSub?.cancel();
+    _inboxSub = null;
+    _matchesSub = null;
+    _likesSub = null;
+  }
+
   static void startInbox() {
     final uid = myUid;
     _inboxSub?.cancel();

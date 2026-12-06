@@ -17,7 +17,11 @@ class LocationResult {
   final LocationStatus status;
   final String? province;
 
-  const LocationResult(this.status, [this.province]);
+  /// Punto aproximado (cabecera de cantón cercana), nunca la ubicación exacta.
+  final double? lat;
+  final double? lon;
+
+  const LocationResult(this.status, [this.province, this.lat, this.lon]);
 }
 
 class _Ref {
@@ -138,20 +142,43 @@ class LocationService {
     "Limón",
   ];
 
-  /// Provincia del punto más cercano, o null si no está en Costa Rica.
-  static String? provinceFor(double lat, double lon) {
-    String? best;
+  /// Punto de referencia más cercano, o null si no está en Costa Rica.
+  static _Ref? _nearest(double lat, double lon) {
+    _Ref? best;
     double bestKm = double.infinity;
 
     for (final r in _refs) {
       final km = Geolocator.distanceBetween(lat, lon, r.lat, r.lon) / 1000;
       if (km < bestKm) {
         bestKm = km;
-        best = r.province;
+        best = r;
       }
     }
 
     return bestKm <= 120 ? best : null;
+  }
+
+  /// Provincia del punto más cercano, o null si no está en Costa Rica.
+  static String? provinceFor(double lat, double lon) =>
+      _nearest(lat, lon)?.province;
+
+  /// Distancia aproximada (km) entre mi punto aproximado y otro, o null.
+  static double? kmTo(dynamic lat, dynamic lon) {
+    final myLat = UserProfileData.user["approxLat"];
+    final myLon = UserProfileData.user["approxLon"];
+    if (myLat is! num || myLon is! num || lat is! num || lon is! num) {
+      return null;
+    }
+    return Geolocator.distanceBetween(
+            myLat.toDouble(), myLon.toDouble(), lat.toDouble(), lon.toDouble()) /
+        1000;
+  }
+
+  /// Texto para mostrar: redondeado, para no revelar el lugar exacto.
+  static String kmLabel(double km) {
+    if (km < 5) return "A menos de 5 km";
+    final r = (km / 5).round() * 5;
+    return "A $r km";
   }
 
   /// Pide permiso (si hace falta) y detecta la provincia.
@@ -180,13 +207,13 @@ class LocationService {
         desiredAccuracy: LocationAccuracy.low,
       ).timeout(const Duration(seconds: 15));
 
-      final province = provinceFor(position.latitude, position.longitude);
+      final ref = _nearest(position.latitude, position.longitude);
 
-      if (province == null) {
+      if (ref == null) {
         return const LocationResult(LocationStatus.outsideCountry);
       }
 
-      return LocationResult(LocationStatus.ok, province);
+      return LocationResult(LocationStatus.ok, ref.province, ref.lat, ref.lon);
     } catch (e) {
       debugPrint("No se pudo obtener la ubicación: $e");
       return const LocationResult(LocationStatus.failed);
@@ -194,7 +221,19 @@ class LocationService {
   }
 
   /// Guarda la provincia en el perfil (no la ubicación exacta).
-  static void saveProvince(String province) {
+  static void saveProvince(String province, {double? lat, double? lon}) {
+    // Si no hay punto (se eligió la provincia a mano), se usa su capital.
+    if (lat == null || lon == null) {
+      final cap = _refs.firstWhere(
+        (r) => r.province == province,
+        orElse: () => _refs.first,
+      );
+      lat = cap.lat;
+      lon = cap.lon;
+    }
+    UserProfileData.user["approxLat"] = lat;
+    UserProfileData.user["approxLon"] = lon;
+
     UserData.updateProfile(location: "$province, $country");
 
     UserProfileData.updateLocation(
@@ -221,10 +260,20 @@ class LocationService {
 
     final result = await detect(askPermission: false);
 
-    if (result.status != LocationStatus.ok || result.province == null) return;
+    if (result.status != LocationStatus.ok || result.province == null) {
+      // Sin GPS (o en un simulador): si ya hay provincia pero falta el punto
+      // aproximado, se usa la capital de esa provincia.
+      final prov = "${UserProfileData.user["province"] ?? ""}";
+      if (prov.isNotEmpty && UserProfileData.user["approxLat"] is! num) {
+        saveProvince(prov);
+      }
+      return;
+    }
 
-    if (UserProfileData.user["province"] != result.province) {
-      saveProvince(result.province!);
+    if (UserProfileData.user["province"] != result.province ||
+        UserProfileData.user["approxLat"] != result.lat ||
+        UserProfileData.user["approxLon"] != result.lon) {
+      saveProvince(result.province!, lat: result.lat, lon: result.lon);
     }
   }
 }

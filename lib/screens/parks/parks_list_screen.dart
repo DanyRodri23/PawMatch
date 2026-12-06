@@ -1,3 +1,4 @@
+import '../../widgets/park_photo.dart';
 import 'package:flutter/material.dart';
 import '../../data/parks_data.dart';
 import 'park_detail_screen.dart';
@@ -128,11 +129,10 @@ class ParksListScreen extends StatelessWidget {
                                 borderRadius: const BorderRadius.vertical(
                                   top: Radius.circular(28),
                                 ),
-                                child: Image.network(
-                                  park["image"].toString(),
+                                child: ParkPhoto(
+                                  url: "${park["image"] ?? ""}",
                                   height: 220,
                                   width: double.infinity,
-                                  fit: BoxFit.cover,
                                 ),
                               ),
 
@@ -160,8 +160,8 @@ class ParksListScreen extends StatelessWidget {
 
                                       const SizedBox(width: 4),
 
-                                      Text(
-                                        park["rating"].toString(),
+                                      ParkRatingText(
+                                        parkId: "${park["id"]}",
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,

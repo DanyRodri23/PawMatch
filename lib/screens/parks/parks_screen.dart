@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/parks_data.dart';
+import '../../widgets/park_photo.dart';
 import 'park_detail_screen.dart';
 import 'parks_by_region_screen.dart';
 
@@ -242,7 +243,8 @@ class ParksScreen extends StatelessWidget {
                                     const Icon(Icons.star_rounded,
                                         color: Colors.amber, size: 16),
                                     const SizedBox(width: 3),
-                                    Text("${p["rating"]}",
+                                    ParkRatingText(
+                                        parkId: "${p["id"]}",
                                         style: const TextStyle(
                                             color: Colors.white70,
                                             fontSize: 13)),

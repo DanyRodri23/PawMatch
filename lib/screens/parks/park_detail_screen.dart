@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../widgets/favorite_button.dart';
+import '../../widgets/park_photo.dart';
+import 'park_reviews_section.dart';
 
 class ParkDetailScreen extends StatelessWidget {
   final Map<String, dynamic> park;
@@ -11,37 +13,31 @@ class ParkDetailScreen extends StatelessWidget {
     required this.park,
   });
 
+  String get _query =>
+      Uri.encodeComponent("${park["name"]}, ${park["location"]}, Costa Rica");
+
   Future<void> _openGoogleMaps() async {
+    final pid = "${park["placeId"] ?? ""}";
     final Uri url = Uri.parse(
-      "https://www.google.com/maps/search/?api=1&query=${park["location"]}",
+      "https://www.google.com/maps/search/?api=1&query=$_query"
+      "${pid.isNotEmpty ? "&query_place_id=$pid" : ""}",
     );
 
     if (await canLaunchUrl(url)) {
-      await launchUrl(url);
+      await launchUrl(url, mode: LaunchMode.externalApplication);
     }
   }
 
   Future<void> _openWaze() async {
-    final Uri url = Uri.parse(
-      "https://waze.com/ul?q=${park["location"]}",
-    );
+    final Uri url = Uri.parse("https://waze.com/ul?q=$_query&navigate=yes");
 
     if (await canLaunchUrl(url)) {
-      await launchUrl(url);
+      await launchUrl(url, mode: LaunchMode.externalApplication);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final amenities = [
-      "Zona Cercada",
-      "Agua Disponible",
-      "Área de Juegos",
-      "Pet Friendly",
-      "Bancas",
-      "Sombras",
-    ];
-
     return Scaffold(
       backgroundColor: Colors.black,
 
@@ -60,10 +56,7 @@ class ParkDetailScreen extends StatelessWidget {
               ),
             ],
             flexibleSpace: FlexibleSpaceBar(
-              background: Image.network(
-                park["image"],
-                fit: BoxFit.cover,
-              ),
+              background: ParkPhoto(url: "${park["image"] ?? ""}"),
             ),
           ),
 
@@ -121,8 +114,8 @@ class ParkDetailScreen extends StatelessWidget {
 
                       const SizedBox(width: 6),
 
-                      Text(
-                        park["rating"],
+                      ParkRatingText(
+                        parkId: "${park["id"]}",
                         style: const TextStyle(
                           color: Colors.white,
                         ),
@@ -131,7 +124,7 @@ class ParkDetailScreen extends StatelessWidget {
                       const SizedBox(width: 20),
 
                       Text(
-                        "Tamaño: ${park["size"]}",
+                        "${park["size"]}",
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.75),
                         ),
@@ -141,65 +134,16 @@ class ParkDetailScreen extends StatelessWidget {
 
                   const SizedBox(height: 28),
 
-                  /// DESCRIPTION
-                  const Text(
-                    "Descripción",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
+                  /// INFO
                   Text(
-                    "Un parque ideal para disfrutar con tu mascota. Cuenta con áreas verdes amplias, zonas seguras y espacios diseñados para socialización y recreación.",
+                    "Las calificaciones, comentarios y fotos de este parque los comparte la comunidad de PawMatch. Para ver fotos y horarios actualizados, abre el parque en Google Maps.",
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.7),
                       height: 1.6,
                     ),
                   ),
 
-                  const SizedBox(height: 28),
-
-                  /// AMENITIES
-                  const Text(
-                    "Amenidades",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  Wrap(
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: amenities.map((item) {
-                      return Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 10,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.greenAccent.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          item,
-                          style: const TextStyle(
-                            color: Colors.greenAccent,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 24),
 
                   /// MAP BUTTONS
                   Row(
@@ -216,7 +160,7 @@ class ParkDetailScreen extends StatelessWidget {
                             ),
                             child: const Center(
                               child: Text(
-                                "Google Maps",
+                                "Cómo llegar · Google Maps",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -252,6 +196,11 @@ class ParkDetailScreen extends StatelessWidget {
                       ),
                     ],
                   ),
+
+                  const SizedBox(height: 32),
+
+                  /// RESEÑAS
+                  ParkReviewsSection(parkId: "${park["id"]}"),
 
                   const SizedBox(height: 30),
                 ],

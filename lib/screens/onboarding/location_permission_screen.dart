@@ -51,7 +51,8 @@ class _LocationPermissionScreenState extends State<LocationPermissionScreen>
     if (!mounted) return;
 
     if (result.status == LocationStatus.ok && result.province != null) {
-      LocationService.saveProvince(result.province!);
+      LocationService.saveProvince(result.province!,
+          lat: result.lat, lon: result.lon);
 
       setState(() {
         province = result.province;

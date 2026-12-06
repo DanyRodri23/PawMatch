@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pawmatch/screens/hotels/hotels_entry_screen.dart';
 import 'package:pawmatch/screens/parks/parks_entry_screen.dart';
+import 'package:pawmatch/screens/vets/vets_entry_screen.dart';
 import 'dart:ui';
 
 import '../data/chats_data.dart';
@@ -65,6 +66,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     const ProfilePage(),
     const ParksEntryScreen(),
     const HotelsEntryScreen(),
+    const VetsEntryScreen(),
   ];
 
   @override
@@ -153,6 +155,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 _tab("Comunidad", 5),
                                 _tab("Parques", 7),
                                 _tab("Hoteles", 8),
+                                _tab("Veterinarias", 9),
                               ],
                             ),
                           ),

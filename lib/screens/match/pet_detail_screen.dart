@@ -8,6 +8,7 @@ import '../../widgets/pet_badge_row.dart';
 import '../profile/owner_profile_sheet.dart';
 import '../profile/preview_owner_sheet.dart';
 import 'gallery_viewer_screen.dart';
+import '../../theme/app_theme.dart';
 
 /// Perfil completo de una mascota.
 /// Se usa tanto para ver a otras mascotas como para la "Vista previa" de la
@@ -273,7 +274,7 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 14, vertical: 9),
                                   decoration: BoxDecoration(
-                                    color: Colors.pinkAccent,
+                                    color: AppTheme.accent,
                                     borderRadius: BorderRadius.circular(20),
                                   ),
                                   child: const Text(
@@ -558,7 +559,7 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
                           );
                         }),
                         const SizedBox(width: 18),
-                        _roundAction(Icons.favorite_rounded,
+                        _roundAction(Icons.pets,
                             const Color(0xFFFF2D55), 66, () {
                           Navigator.pop(context);
                           widget.onLike?.call();
@@ -678,8 +679,8 @@ class _PetDetailScreenState extends State<PetDetailScreen> {
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 gradient: i == 0
-                    ? const LinearGradient(
-                        colors: [Color(0xFFFF5C9A), Color(0xFFE91E63)],
+                    ? LinearGradient(
+                        colors: [AppTheme.accent, AppTheme.accent],
                       )
                     : null,
                 color: i == 0 ? null : const Color(0xFF22222A),

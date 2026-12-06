@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../data/discover_prefs.dart';
 import '../../data/pet_profile_data.dart';
 import '../terms_screen.dart';
+import '../../theme/app_theme.dart';
 
 /// Ajustes de PawMatch.
 class SettingsScreen extends StatefulWidget {
@@ -171,7 +172,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return SwitchListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 2),
       activeThumbColor: Colors.white,
-      activeTrackColor: Colors.pinkAccent,
+      activeTrackColor: AppTheme.accent,
       title: Text(
         label,
         style: const TextStyle(color: Colors.white, fontSize: 16),
@@ -208,7 +209,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             if (selected)
-              const Icon(Icons.check_rounded, color: Colors.pinkAccent),
+              Icon(Icons.check_rounded, color: AppTheme.accent),
           ],
         ),
       ),
@@ -329,10 +330,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           SliderTheme(
             data: SliderTheme.of(context).copyWith(
               trackHeight: 3,
-              activeTrackColor: Colors.pinkAccent,
+              activeTrackColor: AppTheme.accent,
               inactiveTrackColor: Colors.white24,
               thumbColor: Colors.white,
-              overlayColor: Colors.pinkAccent.withValues(alpha: 0.15),
+              overlayColor: AppTheme.accent.withValues(alpha: 0.15),
             ),
             child: slider,
           ),
@@ -493,8 +494,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     title: Text(o[1],
                                         style: const TextStyle(color: Colors.white)),
                                     trailing: DiscoverPrefs.gender == o[0]
-                                        ? const Icon(Icons.check_rounded,
-                                            color: Colors.pinkAccent)
+                                        ? Icon(Icons.check_rounded,
+                                            color: AppTheme.accent)
                                         : null,
                                     onTap: () => Navigator.pop(context, o[0]),
                                   ),
@@ -556,6 +557,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     row("Bloquear contactos", soonTag: true,
                         onTap: () => soon("Bloquear contactos")),
                   ]),
+
+                  title("Color favorito"),
+                  group([
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 18, vertical: 16),
+                      child: Wrap(
+                        spacing: 14,
+                        runSpacing: 14,
+                        children: List.generate(AppTheme.options.length, (i) {
+                          final c = AppTheme.options[i];
+                          final on = AppTheme.accent.toARGB32() == c.toARGB32();
+                          return GestureDetector(
+                            onTap: () async {
+                              await AppTheme.set(c);
+                              if (mounted) setState(() {});
+                            },
+                            child: Container(
+                              width: 46,
+                              height: 46,
+                              decoration: BoxDecoration(
+                                color: c,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: on ? Colors.white : Colors.transparent,
+                                  width: 3,
+                                ),
+                              ),
+                              child: on
+                                  ? const Icon(Icons.check,
+                                      color: Colors.white, size: 24)
+                                  : null,
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
+                  ]),
+                  hint("Elige el color de los botones, corazones y detalles de la app."),
 
                   title("Notificaciones"),
                   group([
@@ -654,10 +694,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                   ),
                   const SizedBox(height: 22),
-                  const Center(
+                  Center(
                     child: Column(
                       children: [
-                        Icon(Icons.pets, color: Colors.pinkAccent),
+                        Icon(Icons.pets, color: AppTheme.accent),
                         SizedBox(height: 6),
                         Text("Versión 1.0.0",
                             style: TextStyle(color: Colors.white38)),

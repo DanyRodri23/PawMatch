@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 /// Foto de perfil con un anillo que muestra el % completado.
 class ProfileRingAvatar extends StatelessWidget {
@@ -35,7 +36,7 @@ class ProfileRingAvatar extends StatelessWidget {
                 value: v,
                 strokeWidth: 5,
                 backgroundColor: Colors.white12,
-                color: Colors.pinkAccent,
+                color: AppTheme.accent,
                 strokeCap: StrokeCap.round,
               ),
             ),
@@ -56,7 +57,7 @@ class ProfileRingAvatar extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(
-                color: Colors.pinkAccent,
+                color: AppTheme.accent,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: const Color(0xFF0B0B0F), width: 3),
               ),

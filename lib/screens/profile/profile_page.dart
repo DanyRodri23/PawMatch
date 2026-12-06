@@ -16,6 +16,7 @@ import 'favorites_screen.dart';
 import '../../data/favorites_data.dart';
 import '../../data/user_profile_data.dart';
 import '../../helpers/age_helper.dart';
+import '../../theme/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -210,7 +211,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: on ? Colors.pinkAccent : chip,
+                    color: on ? AppTheme.accent : chip,
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Text(
@@ -246,11 +247,11 @@ class _ProfilePageState extends State<ProfilePage> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
                 color: on
-                    ? Colors.pinkAccent.withValues(alpha: 0.18)
+                    ? AppTheme.accent.withValues(alpha: 0.18)
                     : chip,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: on ? Colors.pinkAccent : Colors.transparent,
+                  color: on ? AppTheme.accent : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -269,8 +270,8 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   if (on)
-                    const Icon(Icons.check_circle_rounded,
-                        color: Colors.pinkAccent),
+                    Icon(Icons.check_circle_rounded,
+                        color: AppTheme.accent),
                 ],
               ),
             ),
@@ -354,7 +355,7 @@ class _ProfilePageState extends State<ProfilePage> {
       helpText: "Fecha de nacimiento",
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(primary: Colors.pinkAccent),
+          colorScheme: ColorScheme.dark(primary: AppTheme.accent),
         ),
         child: child!,
       ),
@@ -388,7 +389,7 @@ class _ProfilePageState extends State<ProfilePage> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: on ? Colors.pinkAccent : chip,
+                color: on ? AppTheme.accent : chip,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Text(
@@ -428,7 +429,7 @@ class _ProfilePageState extends State<ProfilePage> {
               padding:
                   const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: on ? Colors.pinkAccent : chip,
+                color: on ? AppTheme.accent : chip,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Text(
@@ -465,7 +466,7 @@ class _ProfilePageState extends State<ProfilePage> {
             return SwitchListTile(
               contentPadding: EdgeInsets.zero,
               activeThumbColor: Colors.white,
-              activeTrackColor: Colors.pinkAccent,
+              activeTrackColor: AppTheme.accent,
               title: Row(
                 children: [
                   Flexible(
@@ -823,13 +824,13 @@ class _ProfilePageState extends State<ProfilePage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: Colors.pinkAccent.withValues(alpha: 0.16),
+                          color: AppTheme.accent.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
                           t,
-                          style: const TextStyle(
-                            color: Color(0xFFFF9CC4),
+                          style: TextStyle(
+                            color: AppTheme.accentSoft,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -908,7 +909,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       child: Row(
         children: [
-          item(Icons.favorite_rounded, Colors.pinkAccent,
+          item(Icons.favorite_rounded, AppTheme.accent,
               "${pet["likes"] ?? 0} Likes"),
           item(Icons.pets, Colors.amber, "${pet["matches"] ?? 0} Matches"),
           item(Icons.verified_user_rounded, Colors.lightBlueAccent,
@@ -1068,8 +1069,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),
                       Text("$percent%",
-                          style: const TextStyle(
-                              color: Colors.pinkAccent,
+                          style: TextStyle(
+                              color: AppTheme.accent,
                               fontWeight: FontWeight.w800,
                               fontSize: 16)),
                     ],
@@ -1082,7 +1083,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       minHeight: 8,
                       backgroundColor: Colors.white12,
                       valueColor:
-                          const AlwaysStoppedAnimation(Colors.pinkAccent),
+                          AlwaysStoppedAnimation(AppTheme.accent),
                     ),
                   ),
                   if (pending.isNotEmpty) ...[
@@ -1104,12 +1105,12 @@ class _ProfilePageState extends State<ProfilePage> {
                                 width: 38,
                                 height: 38,
                                 decoration: BoxDecoration(
-                                  color: Colors.pinkAccent
+                                  color: AppTheme.accent
                                       .withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(t.icon,
-                                    color: Colors.pinkAccent, size: 20),
+                                    color: AppTheme.accent, size: 20),
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -1129,8 +1130,8 @@ class _ProfilePageState extends State<ProfilePage> {
                                 ),
                               ),
                               Text("+${t.weight}%",
-                                  style: const TextStyle(
-                                      color: Color(0xFFFF9CC4),
+                                  style: TextStyle(
+                                      color: AppTheme.accentSoft,
                                       fontWeight: FontWeight.w800)),
                               const Icon(Icons.chevron_right_rounded,
                                   color: Colors.white38),

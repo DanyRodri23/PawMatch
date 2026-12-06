@@ -1,13 +1,18 @@
+import 'dart:ui';
 import '../../helpers/age_helper.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/app_config.dart';
 import '../../data/chats_data.dart';
 import '../../data/likes_data.dart';
 import '../../data/matches_data.dart';
 import '../../data/pet_profile_data.dart';
+import '../../data/user_profile_data.dart';
 import '../../services/discover_service.dart';
 import '../match/match_success_screen.dart';
 import '../match/pet_detail_screen.dart';
+import '../premium/premium_screen.dart';
+import '../../theme/app_theme.dart';
 
 class LikesPage extends StatefulWidget {
   const LikesPage({super.key});
@@ -18,7 +23,7 @@ class LikesPage extends StatefulWidget {
 
 class _LikesPageState extends State<LikesPage> {
   static const Color _bg = Color(0xFF0B0B0F);
-  static const Color _pink = Color(0xFFF6B8E6);
+  static Color get _pink => AppTheme.accentSoft;
 
   String sort = "Recomendado";
 
@@ -38,6 +43,19 @@ class _LikesPageState extends State<LikesPage> {
     if (mounted) setState(() {});
   }
 
+  bool get _premium =>
+      !AppConfig.paywallEnabled ||
+      (UserProfileData.user["plan"] ?? "Free").toString().toLowerCase() !=
+          "free";
+
+  Widget _blur(Widget child, double sigma) {
+    if (_premium) return child;
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+      child: child,
+    );
+  }
+
   String _img(Map<String, dynamic> pet) {
     final images = pet["images"];
     if (images is List && images.isNotEmpty) return "${images[0]}";
@@ -46,16 +64,39 @@ class _LikesPageState extends State<LikesPage> {
 
   List<Map<String, dynamic>> get _likes {
     final list = [...LikesData.receivedLikes];
+    final myBreed = "${PetProfileData.pet["breed"] ?? ""}".trim().toLowerCase();
+    final myGoal = "${PetProfileData.pet["lookingFor"] ?? ""}".trim();
+
     if (sort == "Más reciente") return list.reversed.toList();
+
+    if (sort == "Tu tipo") {
+      // Solo las que buscan lo mismo que tu mascota.
+      return list.where((p) => "${p["lookingFor"] ?? ""}".trim() == myGoal).toList();
+    }
+
+    // Recomendado: primero la misma raza, luego el resto.
+    if (myBreed.isNotEmpty) {
+      bool same(Map<String, dynamic> p) =>
+          "${p["breed"] ?? ""}".trim().toLowerCase() == myBreed;
+      list.sort((a, b) => (same(b) ? 1 : 0) - (same(a) ? 1 : 0));
+    }
     return list;
   }
 
   void _pass(Map<String, dynamic> pet) {
+    if (!_premium) {
+      PremiumScreen.open(context);
+      return;
+    }
     setState(() => LikesData.removeReceivedLike(pet));
     DiscoverService.swipe("${pet["id"]}", liked: false);
   }
 
   void _likeBack(Map<String, dynamic> pet) {
+    if (!_premium) {
+      PremiumScreen.open(context);
+      return;
+    }
     LikesData.removeReceivedLike(pet);
     ChatsData.removeChatById(pet["id"]); // si había un chat viejo, se empieza de cero
     MatchesData.createMatch(pet);
@@ -82,6 +123,10 @@ class _LikesPageState extends State<LikesPage> {
   }
 
   void _open(Map<String, dynamic> pet) async {
+    if (!_premium) {
+      PremiumScreen.open(context);
+      return;
+    }
     // Mismo perfil que se ve en Descubre; abajo salen los botones de No / Me gusta.
     await PetDetailScreen.open(
       context,
@@ -147,7 +192,7 @@ class _LikesPageState extends State<LikesPage> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                children: ["Recomendado", "Más reciente"].map((t) {
+                children: ["Recomendado", "Más reciente", "Tu tipo"].map((t) {
                   final sel = sort == t;
                   return GestureDetector(
                     onTap: () => setState(() => sort = t),
@@ -193,6 +238,11 @@ class _LikesPageState extends State<LikesPage> {
                           ),
                         ),
                         _featured(likes.first),
+                        if (!_premium && likes.length == 1)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 18),
+                            child: _goldBanner(),
+                          ),
                         if (likes.length > 1) ...[
                           const Padding(
                             padding: EdgeInsets.only(top: 26, bottom: 14),
@@ -205,6 +255,11 @@ class _LikesPageState extends State<LikesPage> {
                               ),
                             ),
                           ),
+                          if (!_premium)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: _goldBanner(),
+                            ),
                           GridView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -222,6 +277,83 @@ class _LikesPageState extends State<LikesPage> {
                       ],
                     ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _commonChips(Map<String, dynamic> pet) {
+    final mine = PetProfileData.pet["traits"];
+    final theirs = pet["traits"];
+    if (mine is! List || theirs is! List) return [];
+    final common = theirs
+        .map((e) => e.toString())
+        .where((t) => mine.map((e) => e.toString()).contains(t))
+        .take(3)
+        .toList();
+    if (common.isEmpty) return [];
+    return [
+      const SizedBox(height: 10),
+      const Text("Cosas en común",
+          style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontSize: 16)),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: common
+            .map((t) => Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: _pink,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(t,
+                      style: const TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w600)),
+                ))
+            .toList(),
+      ),
+    ];
+  }
+
+  Widget _goldBanner() {
+    return GestureDetector(
+      onTap: () => PremiumScreen.open(context),
+      child: Container(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF8A6A1F),
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: const Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "PawMatch Plus",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    "Mira quién le gustó tu mascota y haz match más rápido.",
+                    style: TextStyle(color: Colors.white, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.arrow_forward, color: Colors.white, size: 30),
           ],
         ),
       ),
@@ -269,11 +401,14 @@ class _LikesPageState extends State<LikesPage> {
             fit: StackFit.expand,
             children: [
               if (img.isNotEmpty)
-                Image.network(
-                  img,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      Container(color: const Color(0xFF16161C)),
+                _blur(
+                  Image.network(
+                    img,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) =>
+                        Container(color: const Color(0xFF16161C)),
+                  ),
+                  22,
                 )
               else
                 Container(color: const Color(0xFF16161C)),
@@ -310,15 +445,39 @@ class _LikesPageState extends State<LikesPage> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Text(
-                      "${pet["name"]}, ${AgeHelper.shortOf(pet)}",
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w800,
+                    if (_premium)
+                      Text(
+                        "${pet["name"]}, ${AgeHelper.shortOf(pet)}",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 30,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      )
+                    else
+                      Row(
+                        children: [
+                          Container(
+                            width: 100,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Colors.white24,
+                              borderRadius: BorderRadius.circular(15),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            AgeHelper.shortOf(pet),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    if ((pet["breed"] ?? "").toString().isNotEmpty) ...[
+                    ..._commonChips(pet),
+                    if (_premium && (pet["breed"] ?? "").toString().isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -343,7 +502,7 @@ class _LikesPageState extends State<LikesPage> {
                         _round(Icons.close_rounded, Colors.white, 62,
                             () => _pass(pet)),
                         const SizedBox(width: 20),
-                        _round(Icons.favorite_rounded, Colors.pinkAccent, 62,
+                        _round(Icons.pets, const Color(0xFFFF2D55), 62,
                             () => _likeBack(pet)),
                       ],
                     ),
@@ -383,11 +542,14 @@ class _LikesPageState extends State<LikesPage> {
           fit: StackFit.expand,
           children: [
             if (img.isNotEmpty)
-              Image.network(
-                img,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    Container(color: const Color(0xFF16161C)),
+              _blur(
+                Image.network(
+                  img,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      Container(color: const Color(0xFF16161C)),
+                ),
+                14,
               )
             else
               Container(color: const Color(0xFF16161C)),
@@ -405,11 +567,11 @@ class _LikesPageState extends State<LikesPage> {
               right: 10,
               child: Container(
                 padding: const EdgeInsets.all(7),
-                decoration: const BoxDecoration(
-                  color: Colors.pinkAccent,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFF2D55),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.favorite,
+                child: const Icon(Icons.pets,
                     color: Colors.white, size: 15),
               ),
             ),
@@ -422,7 +584,7 @@ class _LikesPageState extends State<LikesPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    "${pet["name"]}, ${AgeHelper.shortOf(pet)}",
+                    _premium ? "${pet["name"]}, ${AgeHelper.shortOf(pet)}" : "Alguien",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -433,7 +595,7 @@ class _LikesPageState extends State<LikesPage> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    "${pet["breed"] ?? pet["distance"] ?? ""}",
+                    _premium ? "${pet["breed"] ?? pet["distance"] ?? ""}" : "Dio like",
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(

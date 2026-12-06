@@ -8,6 +8,7 @@ import '../../data/user_data.dart';
 import '../../data/user_profile_data.dart';
 import '../../photos/user_photos_page.dart';
 import '../../services/cloudinary_service.dart';
+import '../../theme/app_theme.dart';
 
 class EditUserProfilePage extends StatefulWidget {
   const EditUserProfilePage({super.key});
@@ -307,7 +308,7 @@ class _EditUserProfilePageState extends State<EditUserProfilePage> {
     final bothReady = selfieUrl.isNotEmpty && idUrl.isNotEmpty;
     const blue = Color(0xFF29B6F6);
 
-    final Color accent = approved ? blue : (pending ? Colors.amber : Colors.pinkAccent);
+    final Color accent = approved ? blue : (pending ? Colors.amber : AppTheme.accent);
     final String chipText =
         approved ? "Verificado" : (pending ? "En revisión" : "Sin verificar");
 
@@ -426,7 +427,7 @@ class _EditUserProfilePageState extends State<EditUserProfilePage> {
                 height: 52,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: AppTheme.accent,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor: Colors.white12,
                     disabledForegroundColor: Colors.white38,
@@ -498,7 +499,7 @@ class _EditUserProfilePageState extends State<EditUserProfilePage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Colors.pinkAccent, width: 1.5),
+        borderSide: BorderSide(color: AppTheme.accent, width: 1.5),
       ),
     );
   }
@@ -575,7 +576,7 @@ class _EditUserProfilePageState extends State<EditUserProfilePage> {
               duration: const Duration(milliseconds: 180),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
               decoration: BoxDecoration(
-                color: gender == g ? Colors.pinkAccent : Colors.white10,
+                color: gender == g ? AppTheme.accent : Colors.white10,
                 borderRadius: BorderRadius.circular(30),
               ),
               child: Text(
@@ -686,7 +687,7 @@ class _EditUserProfilePageState extends State<EditUserProfilePage> {
                           const SizedBox(height: 10),
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
-                            activeThumbColor: Colors.pinkAccent,
+                            activeThumbColor: AppTheme.accent,
                             value: showGender,
                             onChanged: (v) => setState(() => showGender = v),
                             title: const Text(

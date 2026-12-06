@@ -4,6 +4,7 @@ import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
 import '../chats/chat_detail_page.dart';
+import '../../theme/app_theme.dart';
 
 class MatchSuccessScreen extends StatefulWidget {
   final String myPet;
@@ -145,10 +146,10 @@ class _MatchSuccessScreenState extends State<MatchSuccessScreen>
               gravity: 0.2,
               maxBlastForce: 22,
               minBlastForce: 8,
-              colors: const [
-                Colors.pinkAccent,
+              colors: [
+                AppTheme.accent,
                 Colors.white,
-                Color(0xFFFF9CC4),
+                AppTheme.accentSoft,
                 Colors.amber,
               ],
             ),
@@ -194,26 +195,26 @@ class _MatchSuccessScreenState extends State<MatchSuccessScreen>
                                 height: 74,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  gradient: const LinearGradient(
+                                  gradient: LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: [
-                                      Color(0xFFFF5C9A),
-                                      Color(0xFFE91E63),
+                                      AppTheme.accent,
+                                      AppTheme.accent,
                                     ],
                                   ),
                                   border: Border.all(
                                       color: const Color(0xFF0B0B0F), width: 5),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.pinkAccent
+                                      color: AppTheme.accent
                                           .withValues(alpha: 0.6),
                                       blurRadius: 28,
                                       spreadRadius: 2,
                                     ),
                                   ],
                                 ),
-                                child: const Icon(Icons.favorite_rounded,
+                                child: const Icon(Icons.pets,
                                     color: Colors.white, size: 36),
                               ),
                             ),
@@ -236,8 +237,8 @@ class _MatchSuccessScreenState extends State<MatchSuccessScreen>
                       child: Column(
                         children: [
                           ShaderMask(
-                            shaderCallback: (r) => const LinearGradient(
-                              colors: [Color(0xFFFFB3D1), Color(0xFFFF4D94)],
+                            shaderCallback: (r) => LinearGradient(
+                              colors: [Color(0xFFFFB3D1), AppTheme.accent],
                             ).createShader(r),
                             child: const Text(
                               "¡Es un match!",
@@ -299,13 +300,13 @@ class _MatchSuccessScreenState extends State<MatchSuccessScreen>
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(30),
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFFF5C9A), Color(0xFFE91E63)],
+                              gradient: LinearGradient(
+                                colors: [AppTheme.accent, AppTheme.accent],
                               ),
                               boxShadow: [
                                 BoxShadow(
                                   color:
-                                      Colors.pinkAccent.withValues(alpha: 0.45),
+                                      AppTheme.accent.withValues(alpha: 0.45),
                                   blurRadius: 22,
                                   offset: const Offset(0, 8),
                                 ),

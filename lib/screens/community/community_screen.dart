@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 /// Comunidad PawMatch: vista previa interactiva de lo que vendrá (sin datos reales).
 /// Por ahora solo perros; después se abrirá a todas las mascotas.
 
 const Color _bg = Color(0xFF0B0B0F);
 const Color _card = Color(0xFF16161C);
-const Color _pink = Color(0xFFFF4D8D);
+Color get _pink => AppTheme.accent;
 const Color _orange = Color(0xFFFFB347);
 const String _u = "https://images.unsplash.com/";
 
@@ -296,7 +297,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
               child: Container(
                 padding: const EdgeInsets.all(5),
                 decoration:
-                    const BoxDecoration(color: _pink, shape: BoxShape.circle),
+                    BoxDecoration(color: _pink, shape: BoxShape.circle),
                 child: Text(
                   "$badge",
                   style: const TextStyle(
@@ -355,7 +356,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: Colors.white12),
         ),
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircleAvatar(
@@ -385,7 +386,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           borderRadius: BorderRadius.circular(24),
           gradient: s.seen
               ? null
-              : const LinearGradient(
+              : LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [_pink, _orange],
@@ -585,7 +586,7 @@ class _PostBodyState extends State<_PostBody>
                 const SizedBox(height: 6),
                 Text(
                   p.tags,
-                  style: const TextStyle(color: Color(0xFFFF9CC4)),
+                  style: TextStyle(color: AppTheme.accentSoft),
                 ),
               ],
             ),
@@ -644,7 +645,7 @@ class _PostBodyState extends State<_PostBody>
                     opacity: opacity.clamp(0.0, 1.0),
                     child: Transform.scale(
                       scale: 0.4 + scale * 0.9,
-                      child: const Icon(
+                      child: Icon(
                         Icons.pets,
                         size: 130,
                         color: _pink,
@@ -1088,7 +1089,7 @@ class _CommentsSheetState extends State<_CommentsSheet> {
                       child: Container(
                         width: 48,
                         height: 48,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: _pink,
                           shape: BoxShape.circle,
                         ),

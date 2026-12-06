@@ -22,10 +22,11 @@ import '../../services/cloudinary_service.dart';
 import '../../widgets/paw_pattern.dart';
 import '../../widgets/pet_badge_row.dart';
 import '../match/pet_detail_screen.dart';
+import '../../theme/app_theme.dart';
 
 const Color _bg = Color(0xFF0B0B0F);
 const Color _bubble = Color(0xFF1E1E25);
-const Color _pink = Color(0xFFFF4D8D);
+Color get _pink => AppTheme.accent;
 const Color _coral = Color(0xFFFF7A6B);
 const Color _seen = Color(0xFF53BDEB);
 
@@ -761,7 +762,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                       "Fotos", () => _pickPhoto(ImageSource.gallery)),
                   item(Icons.videocam_rounded, Colors.orangeAccent, "Videos",
                       () => _pickVideo(ImageSource.gallery)),
-                  item(Icons.photo_camera_rounded, Colors.pinkAccent,
+                  item(Icons.photo_camera_rounded, AppTheme.accent,
                       "Cámara", () => _pickPhoto(ImageSource.camera)),
                   item(Icons.movie_creation_rounded, Colors.lightBlueAccent,
                       "Grabar", () => _pickVideo(ImageSource.camera)),
@@ -895,7 +896,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                   padding: const EdgeInsets.fromLTRB(10, 8, 10, 6),
                   decoration: BoxDecoration(
                     gradient: isMe && !deleted
-                        ? const LinearGradient(colors: [_pink, _coral])
+                        ? LinearGradient(colors: [_pink, _coral])
                         : null,
                     color: isMe && !deleted ? null : _bubble,
                     borderRadius: BorderRadius.only(
@@ -1608,10 +1609,10 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(2.5),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors: [Color(0xFFFF4D8D), Color(0xFFFFB347)],
+                        colors: [AppTheme.accent, Color(0xFFFFB347)],
                       ),
                     ),
                     child: CircleAvatar(
@@ -1727,7 +1728,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.pets, color: _pink, size: 18),
+                      Icon(Icons.pets, color: _pink, size: 18),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
@@ -2024,11 +2025,11 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
               decoration: BoxDecoration(
                 color: _bubble,
                 borderRadius: BorderRadius.circular(16),
-                border: const Border(left: BorderSide(color: _pink, width: 4)),
+                border: Border(left: BorderSide(color: _pink, width: 4)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.edit_rounded, color: _pink, size: 18),
+                  Icon(Icons.edit_rounded, color: _pink, size: 18),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -2055,7 +2056,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
               decoration: BoxDecoration(
                 color: _bubble,
                 borderRadius: BorderRadius.circular(16),
-                border: const Border(left: BorderSide(color: _pink, width: 4)),
+                border: Border(left: BorderSide(color: _pink, width: 4)),
               ),
               child: Row(
                 children: [
@@ -2065,7 +2066,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
                       children: [
                         Text(
                           replying!["isMe"] == true ? "Tú" : widget.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _pink,
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
@@ -2261,7 +2262,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           height: 50,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(colors: [_pink, _coral]),
+            gradient: LinearGradient(colors: [_pink, _coral]),
             boxShadow: rec
                 ? [
                     BoxShadow(
@@ -2335,7 +2336,7 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
           child: Container(
             width: 50,
             height: 50,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(colors: [_pink, _coral]),
             ),
@@ -2658,7 +2659,7 @@ class _VideoPageState extends State<_VideoPage> {
                       child: VideoProgressIndicator(
                         _c,
                         allowScrubbing: true,
-                        colors: const VideoProgressColors(
+                        colors: VideoProgressColors(
                           playedColor: _pink,
                           bufferedColor: Colors.white24,
                           backgroundColor: Colors.white12,

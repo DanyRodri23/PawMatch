@@ -12,6 +12,7 @@ import 'chats/chats_page.dart';
 import 'community/community_screen.dart';
 import 'likes/likes_page.dart';
 import 'news/news_screen.dart';
+import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -21,19 +22,28 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  int _themeVersion = 0;
+
   void _refreshBadges() {
     if (mounted) setState(() {});
+  }
+
+  // Cuando cambia el color favorito, se redibuja la pestaña actual.
+  void _onTheme() {
+    if (mounted) setState(() => _themeVersion++);
   }
 
   @override
   void initState() {
     super.initState();
     ChatsData.changes.addListener(_refreshBadges);
+    AppTheme.notifier.addListener(_onTheme);
   }
 
   @override
   void dispose() {
     ChatsData.changes.removeListener(_refreshBadges);
+    AppTheme.notifier.removeListener(_onTheme);
     super.dispose();
   }
 
@@ -68,7 +78,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
             child: KeyedSubtree(
-              key: ValueKey(currentIndex),
+              key: ValueKey('$currentIndex-$_themeVersion'),
               child: pages[currentIndex],
             ),
           ),
@@ -102,8 +112,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     right: 0,
                                     child: Container(
                                       padding: const EdgeInsets.all(4),
-                                      decoration: const BoxDecoration(
-                                        color: Colors.pinkAccent,
+                                      decoration: BoxDecoration(
+                                        color: AppTheme.accent,
                                         shape: BoxShape.circle,
                                       ),
                                       child: Text(
@@ -231,7 +241,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(
-                            color: Colors.pinkAccent,
+                            color: AppTheme.accent,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 /// Novedades de PawMatch. Por ahora son ejemplos de lo que vendrá
 /// (ofertas de veterinarias, adopciones, eventos, parques...).
@@ -44,7 +45,7 @@ class _NewsScreenState extends State<NewsScreen> {
     "Parques",
   ];
 
-  static const List<_NewsItem> items = [
+  static final List<_NewsItem> items = [
     _NewsItem(
       category: "Ofertas",
       title: "15% de descuento en consulta veterinaria",
@@ -54,7 +55,7 @@ class _NewsScreenState extends State<NewsScreen> {
       image: "https://images.unsplash.com/photo-1583511655826-05700d52f4d9",
       place: "Heredia",
       icon: Icons.local_offer_rounded,
-      color: Color(0xFFFF4D94),
+      color: AppTheme.accent,
     ),
     _NewsItem(
       category: "Adopción",
@@ -392,10 +393,10 @@ class _NewsScreenState extends State<NewsScreen> {
             margin: const EdgeInsets.fromLTRB(20, 6, 20, 14),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.pinkAccent.withValues(alpha: 0.10),
+              color: AppTheme.accent.withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(18),
               border:
-                  Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                  Border.all(color: AppTheme.accent.withValues(alpha: 0.3)),
             ),
             child: const Row(
               children: [
@@ -430,7 +431,7 @@ class _NewsScreenState extends State<NewsScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 18),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: on ? Colors.pinkAccent : const Color(0xFF22222A),
+                      color: on ? AppTheme.accent : const Color(0xFF22222A),
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: Text(

@@ -12,6 +12,7 @@ import '../../services/discover_service.dart';
 
 import 'match_success_screen.dart';
 import 'pet_detail_screen.dart';
+import '../../theme/app_theme.dart';
 
 class MatchPage extends StatefulWidget {
   final ValueChanged<int>? onFiltersChanged;
@@ -360,7 +361,7 @@ class MatchPageState extends State<MatchPage>
                 const SizedBox(height: 24),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: AppTheme.accent,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 28,
@@ -544,7 +545,7 @@ class MatchPageState extends State<MatchPage>
                           children: [
                             Icon(
                               isLike
-                                  ? Icons.favorite_rounded
+                                  ? Icons.pets
                                   : Icons.close_rounded,
                               color: isLike
                                   ? const Color(0xFF2EE59D)
@@ -585,7 +586,7 @@ class MatchPageState extends State<MatchPage>
                     iconSize: 34),
                 _circleBtn(Icons.star_rounded, Colors.lightBlueAccent, 50,
                     () => _soon("Super Like")),
-                _circleBtn(Icons.favorite_rounded, Colors.pinkAccent, 64,
+                _circleBtn(Icons.pets, const Color(0xFFFF2D55), 64,
                     swipeRight,
                     iconSize: 32),
                 _circleBtn(Icons.send_rounded, Colors.lightBlueAccent, 48,
@@ -859,7 +860,7 @@ class MatchPageState extends State<MatchPage>
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         color: hot
-            ? const Color(0xFFF6B8E6)
+            ? AppTheme.accentSoft
             : Colors.black.withValues(alpha: 0.62),
         borderRadius: BorderRadius.circular(20),
       ),
@@ -1022,7 +1023,7 @@ class _FilterSheetState extends State<_FilterSheet> {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? Colors.pinkAccent : _pill,
+          color: selected ? AppTheme.accent : _pill,
           borderRadius: BorderRadius.circular(30),
         ),
         child: Text(
@@ -1042,7 +1043,7 @@ class _FilterSheetState extends State<_FilterSheet> {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
       activeThumbColor: Colors.white,
-      activeTrackColor: Colors.pinkAccent,
+      activeTrackColor: AppTheme.accent,
       secondary: Icon(icon, color: Colors.lightBlueAccent),
       title: Text(
         label,
@@ -1085,10 +1086,10 @@ class _FilterSheetState extends State<_FilterSheet> {
   Widget _sliderTheme(Widget slider) => SliderTheme(
         data: SliderTheme.of(context).copyWith(
           trackHeight: 3,
-          activeTrackColor: Colors.pinkAccent,
+          activeTrackColor: AppTheme.accent,
           inactiveTrackColor: Colors.white24,
           thumbColor: Colors.white,
-          overlayColor: Colors.pinkAccent.withValues(alpha: 0.15),
+          overlayColor: AppTheme.accent.withValues(alpha: 0.15),
           rangeThumbShape: const RoundRangeSliderThumbShape(
             enabledThumbRadius: 12,
           ),
@@ -1273,18 +1274,18 @@ class _FilterSheetState extends State<_FilterSheet> {
                                   horizontal: 16, vertical: 10),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: Colors.pinkAccent),
+                                border: Border.all(color: AppTheme.accent),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.search_rounded,
-                                      color: Colors.pinkAccent, size: 18),
+                                      color: AppTheme.accent, size: 18),
                                   SizedBox(width: 6),
                                   Text(
                                     "Ver todas",
                                     style: TextStyle(
-                                      color: Colors.pinkAccent,
+                                      color: AppTheme.accent,
                                       fontWeight: FontWeight.w700,
                                       fontSize: 14,
                                     ),
@@ -1442,14 +1443,14 @@ class _BreedPickerState extends State<_BreedPicker> {
                           title: Text(
                             b,
                             style: TextStyle(
-                              color: sel ? Colors.pinkAccent : Colors.white,
+                              color: sel ? AppTheme.accent : Colors.white,
                               fontWeight:
                                   sel ? FontWeight.w800 : FontWeight.w500,
                             ),
                           ),
                           trailing: sel
-                              ? const Icon(Icons.check_rounded,
-                                  color: Colors.pinkAccent)
+                              ? Icon(Icons.check_rounded,
+                                  color: AppTheme.accent)
                               : null,
                           onTap: () => Navigator.pop(context, b),
                         );

@@ -8,6 +8,7 @@ import 'certificates_screen.dart';
 import 'edit_pet_profile_page.dart';
 import 'edit_user_profile_page.dart';
 import 'profile_preview_screen.dart';
+import '../../theme/app_theme.dart';
 
 /// "Gestionar perfil": mascota, dueño, vista previa y certificados.
 class EditProfileProPage extends StatefulWidget {
@@ -57,10 +58,10 @@ class _EditProfileProPageState extends State<EditProfileProPage> {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: 0.15),
+                color: AppTheme.accent.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(t.icon, color: Colors.pinkAccent, size: 22),
+              child: Icon(t.icon, color: AppTheme.accent, size: 22),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -85,8 +86,8 @@ class _EditProfileProPageState extends State<EditProfileProPage> {
             ),
             Text(
               "+${t.weight}%",
-              style: const TextStyle(
-                color: Colors.pinkAccent,
+              style: TextStyle(
+                color: AppTheme.accent,
                 fontWeight: FontWeight.w800,
               ),
             ),

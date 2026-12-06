@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_data.dart';
 import '../../data/likes_data.dart';
 import '../../data/matches_data.dart';
+import '../../theme/app_theme.dart';
 
 enum ProfileMode {
   discover,
@@ -240,7 +241,7 @@ class PetFullProfile extends StatelessWidget {
       case ProfileMode.likes:
         return _actionButton(
           "❤️ Like Back",
-          Colors.pinkAccent,
+          AppTheme.accent,
           () {
             LikesData.sendLike(pet);
 
@@ -267,7 +268,7 @@ class PetFullProfile extends StatelessWidget {
       default:
         return _actionButton(
           "❤️ Like",
-          Colors.pinkAccent,
+          AppTheme.accent,
           () {
             AppData.addLike(pet);
             Navigator.pop(context);

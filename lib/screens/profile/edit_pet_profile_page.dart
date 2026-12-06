@@ -4,6 +4,7 @@ import '../../data/pet_options.dart';
 import '../../data/pet_profile_data.dart';
 import '../../photos/pet_photos_page.dart';
 import 'certificates_screen.dart';
+import '../../theme/app_theme.dart';
 
 class EditPetProfilePage extends StatefulWidget {
   const EditPetProfilePage({super.key});
@@ -138,7 +139,7 @@ class _EditPetProfilePageState extends State<EditPetProfilePage> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Colors.pinkAccent, width: 1.5),
+        borderSide: BorderSide(color: AppTheme.accent, width: 1.5),
       ),
     );
   }
@@ -192,7 +193,7 @@ class _EditPetProfilePageState extends State<EditPetProfilePage> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? Colors.pinkAccent : Colors.white10,
+          color: selected ? AppTheme.accent : Colors.white10,
           borderRadius: BorderRadius.circular(30),
         ),
         child: Text(
@@ -376,8 +377,8 @@ class _EditPetProfilePageState extends State<EditPetProfilePage> {
                                   style: const TextStyle(color: Colors.white),
                                 ),
                                 trailing: list[i] == breed
-                                    ? const Icon(Icons.check_circle,
-                                        color: Colors.pinkAccent)
+                                    ? Icon(Icons.check_circle,
+                                        color: AppTheme.accent)
                                     : null,
                                 onTap: () => Navigator.pop(context, list[i]),
                               ),

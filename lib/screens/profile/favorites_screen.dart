@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/favorites_data.dart';
 import '../hotels/hotel_detail_screen.dart';
 import '../parks/park_detail_screen.dart';
+import '../../theme/app_theme.dart';
 
 /// Parques y hoteles que guardaste.
 class FavoritesScreen extends StatefulWidget {
@@ -117,8 +118,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.favorite_rounded,
-                          color: Colors.pinkAccent),
+                      icon: Icon(Icons.favorite_rounded,
+                          color: AppTheme.accent),
                       onPressed: () => FavoritesData.toggle(
                           kind, Map<String, dynamic>.from(e["data"] as Map)),
                     ),

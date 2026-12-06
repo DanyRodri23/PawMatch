@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../data/matches_data.dart';
 import '../../data/chats_data.dart';
 import 'chat_detail_page.dart';
+import '../../theme/app_theme.dart';
 
 class ChatsPage extends StatefulWidget {
   const ChatsPage({super.key});
@@ -170,7 +171,7 @@ class _ChatsPageState extends State<ChatsPage> {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(22),
                                 border: Border.all(
-                                  color: Colors.pinkAccent,
+                                  color: AppTheme.accent,
                                   width: 2.5,
                                 ),
                               ),
@@ -329,8 +330,8 @@ class _ChatsPageState extends State<ChatsPage> {
                           Container(
                             width: 11,
                             height: 11,
-                            decoration: const BoxDecoration(
-                              color: Colors.pinkAccent,
+                            decoration: BoxDecoration(
+                              color: AppTheme.accent,
                               shape: BoxShape.circle,
                             ),
                           ),

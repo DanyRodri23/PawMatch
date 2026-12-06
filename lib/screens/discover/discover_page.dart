@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'discover_results_page.dart';
+import '../../theme/app_theme.dart';
 
 /// Explorar: categorías para encontrar mascotas que buscan lo mismo.
 class DiscoverPage extends StatelessWidget {
@@ -162,7 +163,7 @@ class DiscoverPage extends StatelessWidget {
                     title: "Reproducción",
                     sub: "Busca pareja con cuidado",
                     emoji: "💞",
-                    color: Colors.pinkAccent,
+                    color: AppTheme.accent,
                     goal: "Reproducción"),
                 _card(context,
                     title: "Pedigrí verificado",

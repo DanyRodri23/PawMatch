@@ -13,6 +13,7 @@ import 'services/system_notifier.dart';
 import 'widgets/notice_banner.dart';
 import 'services/location_service.dart';
 import 'services/profile_store.dart';
+import 'theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,6 +22,7 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
+  await AppTheme.load();
   await SystemNotifier.init((payload) => NoticeBanner.openChat(payload));
 
   runApp(const PawMatchApp());

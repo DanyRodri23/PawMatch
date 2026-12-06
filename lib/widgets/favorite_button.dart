@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/favorites_data.dart';
+import '../theme/app_theme.dart';
 
 /// Corazón para guardar un parque u hotel en favoritos.
 class FavoriteButton extends StatelessWidget {
@@ -43,7 +44,7 @@ class FavoriteButton extends StatelessWidget {
             ),
             child: Icon(
               on ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-              color: on ? Colors.pinkAccent : Colors.white,
+              color: on ? AppTheme.accent : Colors.white,
               size: size * 0.52,
             ),
           ),

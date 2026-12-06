@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/cloudinary_service.dart';
+import '../theme/app_theme.dart';
 
 enum _S { uploading, ok, failed }
 
@@ -241,7 +242,7 @@ class _PhotosManagerPageState extends State<PhotosManagerPage> {
           color: Colors.white10,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
-            color: index == 0 ? Colors.pinkAccent : Colors.white12,
+            color: index == 0 ? AppTheme.accent : Colors.white12,
             width: index == 0 ? 2 : 1,
           ),
         ),
@@ -280,7 +281,7 @@ class _PhotosManagerPageState extends State<PhotosManagerPage> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.pinkAccent,
+                    color: AppTheme.accent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(

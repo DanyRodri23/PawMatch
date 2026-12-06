@@ -237,6 +237,15 @@ class DiscoverService {
   // CARGAR MIS LIKES RECIBIDOS Y MIS MATCHES
   // ---------------------------------------------------------------
 
+  /// Perfil público de una mascota por su id (para abrirlo desde el chat).
+  static Future<Map<String, dynamic>?> petById(String uid) async {
+    try {
+      return await _petById(uid);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<Map<String, dynamic>?> _petById(String uid) async {
     final d = await _db.collection("pets").doc(uid).get();
     final data = d.data();

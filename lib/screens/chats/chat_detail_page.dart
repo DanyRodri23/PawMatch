@@ -361,7 +361,8 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
   Map<String, dynamic>? get _petData {
     if (widget.matchPet != null) return widget.matchPet;
     final d = currentChat?["petData"];
-    return d is Map<String, dynamic> ? d : null;
+    if (d is Map) return Map<String, dynamic>.from(d);
+    return null;
   }
 
   String getCurrentTime() {
@@ -416,9 +417,24 @@ class _ChatDetailPageState extends State<ChatDetailPage> {
 
   // ---------------------------------------------------------- navegación
 
-  void openPetProfile() {
-    final petData = _petData;
-    if (petData == null) return;
+  Future<void> openPetProfile() async {
+    var petData = _petData;
+
+    // Si el chat no trae los datos de la mascota, se buscan en Firebase.
+    if (petData == null) {
+      final id = "${currentChat?["id"] ?? ""}";
+      if (id.isNotEmpty) petData = await DiscoverService.petById(id);
+    }
+
+    if (!mounted) return;
+
+    if (petData == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("No se pudo cargar el perfil.")),
+      );
+      return;
+    }
+
     PetDetailScreen.open(context, petData);
   }
 

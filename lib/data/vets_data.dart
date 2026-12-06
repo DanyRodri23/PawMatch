@@ -92,3 +92,10 @@ final Map<String, Map<String, List<Map<String, dynamic>>>> vetsData = {
     ],
   },
 };
+
+/// Fotos de veterinarias que dieron permiso.
+/// Pasos: guarda la foto en assets/vets/ y agrega una línea aquí.
+/// Ejemplo:  "vet-chacon": "assets/vets/chacon.jpg",
+const Map<String, String> vetPhotos = {
+  // "vet-chacon": "assets/vets/chacon.jpg",
+};

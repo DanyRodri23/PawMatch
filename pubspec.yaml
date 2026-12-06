@@ -59,5 +59,6 @@ flutter:
     - assets/logo.png
     - assets/google_icon.png
     - assets/videos/
+    - assets/vets/
     - assets/location_icon.png
     - assets/earth.png
